@@ -15,6 +15,111 @@
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
     }
 
+    @keyframes typewriterCursorBlink {
+      50% { opacity: 0; }
+    }
+
+    .typewriter-cursor::after {
+      content: "|";
+      display: inline-block;
+      margin-left: 2px;
+      animation: typewriterCursorBlink 0.9s steps(1, end) infinite;
+    }
+
+    .welcome-lobby {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      max-width: none;
+      max-height: none;
+      margin: 0;
+      padding: 24px;
+      border: 0;
+      display: grid;
+      place-items: center;
+      color: #2b1d0e;
+      background: url("images/sunset.jpg") center / cover no-repeat;
+    }
+
+    .welcome-lobby:not([open]) {
+      display: none;
+    }
+
+    .welcome-lobby::backdrop {
+      background: transparent;
+    }
+
+    .welcome-card {
+      width: min(460px, 100%);
+      padding: clamp(32px, 8vw, 56px) 28px;
+      border: 2px solid rgba(194, 120, 73, 0.82);
+      border-radius: 28px;
+      background: #fff69e;
+      box-shadow: 0 18px 48px rgba(87, 47, 13, 0.32), inset 0 1px 14px rgba(255, 255, 255, 0.7);
+      text-align: center;
+    }
+
+    .welcome-brand {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      margin-bottom: 12px;
+    }
+
+    .welcome-hourglass {
+      width: clamp(48px, 13vw, 68px);
+      height: clamp(48px, 13vw, 68px);
+      flex: 0 0 auto;
+      filter: drop-shadow(0 4px 3px rgba(91, 53, 21, 0.2));
+    }
+
+    .welcome-title {
+      margin: 0;
+      color: #5b3515;
+      font-size: clamp(42px, 10vw, 60px);
+      font-weight: 700;
+      letter-spacing: -0.055em;
+      line-height: 1;
+    }
+
+    .welcome-subtitle {
+      margin: 0 0 28px;
+      color: #70461e;
+      font-size: 15px;
+    }
+
+    .welcome-play-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      min-width: 154px;
+      padding: 13px 28px;
+      border: 2px solid #c27849;
+      border-radius: 999px;
+      background: #fffdf2;
+      color: #5b3515;
+      box-shadow: 0 6px 14px rgba(138, 72, 12, 0.2);
+      font: inherit;
+      font-size: 17px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 160ms ease, background-color 160ms ease, box-shadow 160ms ease;
+    }
+
+    .welcome-play-button:hover {
+      transform: translateY(-2px);
+      background: #fff9c9;
+      box-shadow: 0 9px 18px rgba(138, 72, 12, 0.26);
+    }
+
+    .welcome-play-button:focus-visible {
+      outline: 3px solid #8a4d20;
+      outline-offset: 4px;
+    }
+
     html, body {
       margin: 0;
       padding: 0;
@@ -102,7 +207,7 @@
       background: linear-gradient(180deg, #b8e4ff 0%, #eaf7ff 65%, #7cb518 65%, #5c940d 100%);
       box-shadow: 0 8px 20px rgba(135, 68, 8, 0.22);
       overflow: hidden;
-      transition: left 0.82s cubic-bezier(0.22, 1, 0.36, 1), transform 0.82s cubic-bezier(0.22, 1, 0.36, 1), scale 0.82s cubic-bezier(0.22, 1, 0.36, 1), width 0.82s cubic-bezier(0.22, 1, 0.36, 1), height 0.82s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease, box-shadow 0.35s ease;
+      transition: left 3s cubic-bezier(0.22, 1, 0.36, 1), transform 3s cubic-bezier(0.22, 1, 0.36, 1), scale 3s cubic-bezier(0.22, 1, 0.36, 1), width 3s cubic-bezier(0.22, 1, 0.36, 1), height 3s cubic-bezier(0.22, 1, 0.36, 1), opacity 3s ease, box-shadow 0.35s ease;
     }
 
     .image-holder:hover {
@@ -121,7 +226,7 @@
       align-items: center;
       justify-content: flex-start;
       text-align: center;
-      transition: left 0.82s cubic-bezier(0.22, 1, 0.36, 1), top 0.82s cubic-bezier(0.22, 1, 0.36, 1), transform 0.82s cubic-bezier(0.22, 1, 0.36, 1), scale 0.82s cubic-bezier(0.22, 1, 0.36, 1), width 0.82s cubic-bezier(0.22, 1, 0.36, 1), height 0.82s cubic-bezier(0.22, 1, 0.36, 1), padding 0.82s cubic-bezier(0.22, 1, 0.36, 1), border-width 0.82s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.82s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
+      transition: left 3s cubic-bezier(0.22, 1, 0.36, 1), top 3s cubic-bezier(0.22, 1, 0.36, 1), transform 3s cubic-bezier(0.22, 1, 0.36, 1), scale 3s cubic-bezier(0.22, 1, 0.36, 1), width 3s cubic-bezier(0.22, 1, 0.36, 1), height 3s cubic-bezier(0.22, 1, 0.36, 1), padding 3s cubic-bezier(0.22, 1, 0.36, 1), border-width 3s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease, opacity 3s ease;
     }
 
     .memory-card-center {
@@ -322,7 +427,7 @@
 
     .memory-card .title,
     .memory-card .carousel__item-body > div:nth-child(2) {
-      transition: font-size 0.82s cubic-bezier(0.22, 1, 0.36, 1), margin-bottom 0.82s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: font-size 3s cubic-bezier(0.22, 1, 0.36, 1), margin-bottom 3s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .memory-card.carousel-slot-left .carousel__item-body > div:nth-child(2),
@@ -583,15 +688,15 @@
 
     @keyframes planeIdleBob {
       0%, 100% {
-        transform: translate(-50%, -50%) rotate(-8deg) translateY(-8px);
+        transform: translate(-50%, -50%) rotate(-8deg) translateY(-18px);
       }
       50% {
-        transform: translate(-50%, -50%) rotate(-6deg) translateY(8px);
+        transform: translate(-50%, -50%) rotate(-7deg) translateY(18px);
       }
     }
 
     .plane-landed {
-      animation: planeIdleBob 4.8s ease-in-out infinite;
+      animation: planeIdleBob 10s ease-in-out infinite;
     }
 
     /* Custom Scrollbar for Edit Drawer */
@@ -606,6 +711,29 @@
 </head>
 
 <body class="relative min-h-screen w-full overflow-x-hidden">
+
+  <dialog id="welcome-lobby" class="welcome-lobby" aria-labelledby="welcome-title">
+    <div class="welcome-card">
+      <div class="welcome-brand">
+        <svg class="welcome-hourglass" viewBox="0 0 64 64" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+          <g transform="rotate(-15 32 32)" stroke="#8a4d20" stroke-linecap="round" stroke-linejoin="round" stroke-width="3">
+            <path d="M17 8h30M17 56h30M20 11h24c0 10-2 15-12 21 10 6 12 11 12 21H20c0-10 2-15 12-21-10-6-12-11-12-21Z" fill="#fffdf2" />
+            <path d="M25 15h14l-7 12-7-12Z" fill="#f3a528" stroke="none" />
+            <path d="M25 49h14l-7-12-7 12Z" fill="#e58a25" stroke="none" />
+            <circle cx="32" cy="32" r="1.6" fill="#8a4d20" stroke="none" />
+          </g>
+        </svg>
+        <h1 id="welcome-title" class="welcome-title">Memory</h1>
+      </div>
+      <p class="welcome-subtitle">A little place for the moments that matter.</p>
+      <button id="welcome-play-button" class="welcome-play-button" type="button" autofocus>
+        <svg width="17" height="17" viewBox="0 0 16 16" aria-hidden="true" fill="currentColor">
+          <path d="M4.6 2.8a1 1 0 0 1 1.5-.85l7.2 4.2a1 1 0 0 1 0 1.7l-7.2 4.2a1 1 0 0 1-1.5-.85V2.8Z" />
+        </svg>
+        <span>Play</span>
+      </button>
+    </div>
+  </dialog>
 
   <!-- ============================================================================
        1. SUNSET IMAGE BACKGROUND & FLOATING MOTES
@@ -1324,25 +1452,32 @@
     }
 
     let centerDescriptionTimer = null;
+    let centerDescriptionElement = null;
     let centerDescriptionSlideId = null;
     let centerDescriptionText = "";
 
-    function renderCenterDescription(slide) {
-      const descriptionElement = document.getElementById("slot-center-desc");
+    function renderCenterDescription(descriptionElement, slide) {
       const description = slide.description || "{Description}";
-      if (slide.id === centerDescriptionSlideId) {
+      if (descriptionElement === centerDescriptionElement && slide.id === centerDescriptionSlideId) {
         if (description === centerDescriptionText) return;
         if (centerDescriptionTimer !== null) clearInterval(centerDescriptionTimer);
         centerDescriptionTimer = null;
+        descriptionElement.classList.remove("typewriter-cursor");
         centerDescriptionText = description;
         descriptionElement.textContent = description;
         return;
       }
 
       if (centerDescriptionTimer !== null) clearInterval(centerDescriptionTimer);
+      if (centerDescriptionElement && centerDescriptionElement !== descriptionElement) {
+        centerDescriptionElement.classList.remove("typewriter-cursor");
+        centerDescriptionElement.textContent = "";
+      }
+      centerDescriptionElement = descriptionElement;
       centerDescriptionSlideId = slide.id;
       centerDescriptionText = description;
       if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        descriptionElement.classList.remove("typewriter-cursor");
         descriptionElement.textContent = description;
         centerDescriptionTimer = null;
         return;
@@ -1351,22 +1486,30 @@
       const characters = Array.from(description);
       let characterIndex = 0;
       descriptionElement.textContent = "";
+      descriptionElement.classList.add("typewriter-cursor");
       centerDescriptionTimer = window.setInterval(() => {
         characterIndex += 1;
         descriptionElement.textContent = characters.slice(0, characterIndex).join("");
         if (characterIndex >= characters.length) {
           clearInterval(centerDescriptionTimer);
           centerDescriptionTimer = null;
+          descriptionElement.classList.remove("typewriter-cursor");
         }
-      }, 22);
+      }, 55);
     }
 
-    function finishCenterDescriptionAnimation() {
+    function stopCenterDescriptionAnimation() {
       if (centerDescriptionTimer !== null) {
         clearInterval(centerDescriptionTimer);
         centerDescriptionTimer = null;
       }
-      document.getElementById("slot-center-desc").textContent = centerDescriptionText;
+      if (centerDescriptionElement) {
+        centerDescriptionElement.classList.remove("typewriter-cursor");
+        centerDescriptionElement.textContent = "";
+      }
+      centerDescriptionElement = null;
+      centerDescriptionSlideId = null;
+      centerDescriptionText = "";
     }
 
     function renderCarouselSlot(role, slide, alt) {
@@ -1381,10 +1524,13 @@
       card.hidden = false;
       card.querySelector(".title").textContent = slide.title || "{Title}";
       if (role === "center") {
-        renderCenterDescription(slide);
+        renderCenterDescription(
+          card.querySelector(".carousel__item-body > div:nth-child(2)"),
+          slide
+        );
       } else {
         card.querySelector(".carousel__item-body > div:nth-child(2)").textContent =
-          slide.description || "{Description}";
+          "";
       }
       if (role === "center") {
         const detailLabel = `Open details for ${slide.title || "the current slide"}`;
@@ -1530,11 +1676,12 @@
       runTrailParticleLoop();
     }
 
+    const SLIDE_TRANSITION_MS = 3000;
+
     function animatePaperPlaneFlight(direction) {
       const plane = document.getElementById("paper-plane-actor");
       if (!plane) return;
 
-      const endPt = getCenterLandingPoint();
       const planeRect = plane.getBoundingClientRect();
       const startX = planeRect.left + planeRect.width * 0.5;
       const startY = planeRect.top + planeRect.height * 0.5;
@@ -1545,7 +1692,7 @@
       plane.style.left = `${startX}px`;
       plane.style.top = `${startY}px`;
       plane.style.transform = "translate(-50%, -50%) rotate(-8deg)";
-      const durationMs = 800;
+      const durationMs = SLIDE_TRANSITION_MS;
       const startTime = performance.now();
       let particleCounter = 0;
 
@@ -1553,9 +1700,10 @@
         const elapsed = now - startTime;
         const rawT = Math.min(1, Math.max(0, elapsed / durationMs));
         const easedT = rawT * rawT * (3 - 2 * rawT);
+        const endPt = getCenterLandingPoint();
 
         const x = startX + (endPt.x - startX) * easedT + horizontalSweep * Math.sin(Math.PI * easedT);
-        const y = startY + (endPt.y - startY) * easedT + verticalSweep * Math.sin(3 * Math.PI * easedT);
+        const y = startY + (endPt.y - startY) * easedT + verticalSweep * Math.sin(2 * Math.PI * easedT);
         const angleDeg = -8 + 4 * Math.sin(Math.PI * easedT);
         const scale = 1 + 0.04 * Math.sin(Math.PI * easedT);
 
@@ -1580,7 +1728,7 @@
 
     let isAutoCycling = false;
     let autoCycleTimer = null;
-    const AUTO_STEP_MS = 3000;
+    const AUTO_STEP_MS = SLIDE_TRANSITION_MS + 200;
 
     function setAutoCycleState(enabled) {
       if (enabled && currentIndex >= appState.slides.length - 1) {
@@ -1613,7 +1761,7 @@
     function navigateTimeline(direction) {
       const targetIndex = currentIndex + direction;
       if (isAnimating || targetIndex < 0 || targetIndex >= appState.slides.length) return;
-      finishCenterDescriptionAnimation();
+      stopCenterDescriptionAnimation();
       isAnimating = true;
 
       const slotElements = {
@@ -1632,8 +1780,9 @@
       };
       const exitingRole = direction > 0 ? "left" : "right";
       const resetRole = direction > 0 ? "right" : "left";
-      const exitClass = direction > 0 ? "carousel-slot-exit-left" : "carousel-slot-exit-right";
       const enterClass = direction > 0 ? "carousel-slot-enter-right" : "carousel-slot-enter-left";
+      const incomingIndex = currentIndex + direction * 2;
+      const hasIncomingSlide = incomingIndex >= 0 && incomingIndex < appState.slides.length;
       const roleMoves = direction > 0
         ? { center: "left", right: "center" }
         : { center: "right", left: "center" };
@@ -1648,63 +1797,60 @@
         }, 520);
       }
 
-      slotElements[exitingRole].forEach((el) => el.classList.add(exitClass));
       Object.entries(roleMoves).forEach(([fromRole, toRole]) => {
         slotElements[fromRole].forEach((el) => setCarouselSlotRole(el, toRole));
       });
+      const targetSlide = appState.slides[targetIndex];
+      const centerCard = getCarouselSlot("center", ".memory-card");
+      renderCenterDescription(
+        centerCard.querySelector(".carousel__item-body > div:nth-child(2)"),
+        targetSlide
+      );
       document.getElementById("date-pill").style.opacity = "0.35";
 
-      setTimeout(() => {
-        const incomingIndex = currentIndex + direction * 2;
-        const hasIncomingSlide = incomingIndex >= 0 && incomingIndex < appState.slides.length;
+      slotElements[exitingRole].forEach((el) => {
+        el.classList.add("carousel-slot-reset");
+        setCarouselSlotRole(el, resetRole);
+        el.hidden = !hasIncomingSlide;
+        if (hasIncomingSlide) {
+          el.classList.add(enterClass);
+          el.style.opacity = "0";
+        }
+      });
+
+      if (hasIncomingSlide) {
+        renderCarouselSlot(
+          resetRole,
+          appState.slides[incomingIndex],
+          resetRole === "left" ? "Previous memory" : "Next memory"
+        );
+      }
+      slotElements[exitingRole].forEach((el) => {
+        if (hasIncomingSlide) void el.offsetWidth;
+      });
+
+      requestAnimationFrame(() => {
         slotElements[exitingRole].forEach((el) => {
-          el.classList.add("carousel-slot-reset");
-          el.classList.remove(exitClass);
-          setCarouselSlotRole(el, resetRole);
-          el.hidden = !hasIncomingSlide;
+          el.classList.remove("carousel-slot-reset");
           if (hasIncomingSlide) {
-            el.classList.add(enterClass);
-            el.style.opacity = "0";
+            el.classList.remove(enterClass);
+            el.style.opacity = "";
           }
         });
-
-        if (hasIncomingSlide) {
-          renderCarouselSlot(
-            resetRole,
-            appState.slides[incomingIndex],
-            resetRole === "left" ? "Previous memory" : "Next memory"
-          );
-        }
-        const incomingCurrentSlide = appState.slides[targetIndex];
-        document.getElementById("slot-center-date").textContent =
-          incomingCurrentSlide.date || "{Date}";
-        document.getElementById("date-pill").style.opacity = "1";
-        slotElements[exitingRole].forEach((el) => {
-          if (hasIncomingSlide) void el.offsetWidth;
-        });
-
-        requestAnimationFrame(() => {
-          slotElements[exitingRole].forEach((el) => {
-            el.classList.remove("carousel-slot-reset");
-            if (hasIncomingSlide) {
-              el.classList.remove(enterClass);
-              el.style.opacity = "";
-            }
-          });
-        });
-      }, 360);
+      });
 
       setTimeout(() => {
         currentIndex = targetIndex;
         renderSlides();
+        document.getElementById("date-pill").style.opacity = "1";
         if (isAutoCycling && currentIndex === appState.slides.length - 1) {
           setAutoCycleState(false);
         }
-      }, 1180);
+      }, SLIDE_TRANSITION_MS);
 
       setTimeout(() => {
         isAnimating = false;
-      }, 1220);
+      }, SLIDE_TRANSITION_MS + 50);
     }
 
     let isPlayingAudio = false;
@@ -1971,6 +2117,15 @@
       });
 
       const customPlayer = document.getElementById("custom-audio-player");
+      const welcomeLobby = document.getElementById("welcome-lobby");
+      welcomeLobby.showModal();
+      welcomeLobby.addEventListener("cancel", (event) => {
+        event.preventDefault();
+      });
+      document.getElementById("welcome-play-button").addEventListener("click", () => {
+        welcomeLobby.close();
+        void toggleAudioPlayback();
+      });
       document.getElementById("audio-toggle-btn").addEventListener("click", toggleAudioPlayback);
       customPlayer.addEventListener("loadedmetadata", updateAudioTimerUI);
       customPlayer.addEventListener("timeupdate", updateAudioTimerUI);
