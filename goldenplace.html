@@ -151,7 +151,12 @@
           </div>
           <div class="field">
             <label for="slide-image">Thumbnail image URL</label>
-            <input id="slide-image" name="image" type="url" placeholder="https://example.com/image.jpg" required />
+            <input id="slide-image" name="image" type="url" placeholder="https://example.com/image.jpg" />
+          </div>
+          <div class="field">
+            <label for="slide-image-file">Or upload the original image</label>
+            <input id="slide-image-file" name="imageFile" type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif" />
+            <small id="slide-image-file-name">JPG, PNG, WebP, GIF, or AVIF; up to 5 MB. The original is saved as Base64 in Firebase.</small>
           </div>
           <div class="field">
             <label for="slide-full-description">Full detail description</label>
@@ -161,6 +166,11 @@
             <label for="slide-gallery-images">Additional image URLs</label>
             <textarea id="slide-gallery-images" name="galleryImages" rows="5" placeholder="Paste one image URL per line"></textarea>
             <small>These photos appear in the detail view. Use one URL per line.</small>
+          </div>
+          <div class="field">
+            <label for="slide-gallery-image-files">Or upload additional images</label>
+            <input id="slide-gallery-image-files" name="galleryImageFiles" type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif" multiple />
+            <small id="slide-gallery-image-file-name">JPG, PNG, WebP, GIF, or AVIF; up to 5 MB per image. Uploaded images are saved as Base64 in Firebase.</small>
           </div>
           <div class="form-actions">
             <button id="save-slide" type="submit">Add slide</button>
@@ -184,8 +194,19 @@
     const slidesList = document.getElementById("slides-list");
     const saveButton = document.getElementById("save-slide");
     const cancelButton = document.getElementById("cancel-edit");
+    const imageInput = document.getElementById("slide-image");
+    const imageFileInput = document.getElementById("slide-image-file");
+    const imageFileName = document.getElementById("slide-image-file-name");
+    const galleryImageFileInput = document.getElementById("slide-gallery-image-files");
+    const galleryImageFileName = document.getElementById("slide-gallery-image-file-name");
+    const maxImageFileSize = 5 * 1024 * 1024;
+    const allowedImageTypes = new Set(["image/jpeg", "image/png", "image/webp", "image/gif", "image/avif"]);
     let slides = [];
     let editingId = null;
+    let selectedImageFile = null;
+    let selectedGalleryImageFiles = [];
+    let existingGalleryImageDataUrls = [];
+    let existingImageDataUrl = "";
 
     function setStatus(message, kind) {
       statusElement.textContent = message;
@@ -197,6 +218,21 @@
       if (className) element.className = className;
       if (text !== undefined) element.textContent = text;
       return element;
+    }
+
+    function readImageAsDataUrl(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          if (typeof reader.result !== "string") {
+            reject(new Error("The selected image could not be read."));
+            return;
+          }
+          resolve(reader.result);
+        };
+        reader.onerror = () => reject(reader.error || new Error("The selected image could not be read."));
+        reader.readAsDataURL(file);
+      });
     }
 
     function renderSlides() {
@@ -263,9 +299,20 @@
       document.getElementById("slide-date").value = slide.date;
       document.getElementById("slide-title").value = slide.title;
       document.getElementById("slide-description").value = slide.description;
-      document.getElementById("slide-image").value = slide.image;
+      existingImageDataUrl = slide.image.startsWith("data:image/") ? slide.image : "";
+      imageInput.value = existingImageDataUrl ? "" : slide.image;
+      imageFileInput.value = "";
+      selectedImageFile = null;
+      imageFileName.textContent = "JPG, PNG, WebP, GIF, or AVIF; up to 5 MB. The original is saved as Base64 in Firebase.";
       document.getElementById("slide-full-description").value = slide.fullDescription || "";
-      document.getElementById("slide-gallery-images").value = (slide.galleryImages || []).join("\n");
+      const galleryImages = slide.galleryImages || [];
+      existingGalleryImageDataUrls = galleryImages.filter((image) => image.startsWith("data:image/"));
+      document.getElementById("slide-gallery-images").value = galleryImages
+        .filter((image) => !image.startsWith("data:image/"))
+        .join("\n");
+      galleryImageFileInput.value = "";
+      selectedGalleryImageFiles = [];
+      galleryImageFileName.textContent = "JPG, PNG, WebP, GIF, or AVIF; up to 5 MB per image. Uploaded images are saved as Base64 in Firebase.";
       document.getElementById("form-heading").textContent = "Edit slide";
       saveButton.textContent = "Save changes";
       cancelButton.hidden = false;
@@ -275,6 +322,13 @@
     function clearForm() {
       form.reset();
       editingId = null;
+      selectedImageFile = null;
+      selectedGalleryImageFiles = [];
+      existingGalleryImageDataUrls = [];
+      existingImageDataUrl = "";
+      galleryImageFileInput.value = "";
+      galleryImageFileName.textContent = "JPG, PNG, WebP, GIF, or AVIF; up to 5 MB per image. Uploaded images are saved as Base64 in Firebase.";
+      imageFileName.textContent = "JPG, PNG, WebP, GIF, or AVIF; up to 5 MB. The original is saved as Base64 in Firebase.";
       document.getElementById("form-heading").textContent = "Add a slide";
       saveButton.textContent = "Add slide";
       cancelButton.hidden = true;
@@ -297,11 +351,11 @@
       event.preventDefault();
       const existing = slides.find((slide) => slide.id === editingId);
       const id = editingId || `slide-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
-      const galleryImages = document.getElementById("slide-gallery-images").value
+      const galleryImageUrls = document.getElementById("slide-gallery-images").value
         .split(/\r?\n/)
         .map((url) => url.trim())
         .filter(Boolean);
-      const invalidImageUrl = galleryImages.find((url) => {
+      const invalidImageUrl = galleryImageUrls.find((url) => {
         try {
           const parsed = new URL(url);
           return parsed.protocol !== "http:" && parsed.protocol !== "https:";
@@ -313,21 +367,63 @@
         setStatus(`Additional image URL is invalid: ${invalidImageUrl}`, "error");
         return;
       }
+      const invalidGalleryImageFile = selectedGalleryImageFiles.find((file) =>
+        !allowedImageTypes.has(file.type) || file.size > maxImageFileSize
+      );
+      if (invalidGalleryImageFile) {
+        setStatus("Choose JPG, PNG, WebP, GIF, or AVIF images that are each 5 MB or smaller.", "error");
+        return;
+      }
+      const galleryImages = [...existingGalleryImageDataUrls, ...galleryImageUrls];
 
-      const slide = {
-        id,
-        date: document.getElementById("slide-date").value.trim(),
-        title: document.getElementById("slide-title").value.trim(),
-        description: document.getElementById("slide-description").value.trim(),
-        fullDescription: document.getElementById("slide-full-description").value.trim(),
-        galleryImages,
-        image: document.getElementById("slide-image").value.trim(),
-        order: existing ? existing.order : slides.reduce((max, item) => Math.max(max, item.order), -1) + 1
-      };
+      const thumbnailFile = selectedImageFile;
+      let image = imageInput.value.trim();
+      if (thumbnailFile) {
+        if (!allowedImageTypes.has(thumbnailFile.type)) {
+          setStatus("Choose a JPG, PNG, WebP, GIF, or AVIF image.", "error");
+          return;
+        }
+        if (thumbnailFile.size > maxImageFileSize) {
+          setStatus("The uploaded image must be 5 MB or smaller.", "error");
+          return;
+        }
+      } else {
+        if (!image && existingImageDataUrl) {
+          image = existingImageDataUrl;
+        } else if (!image) {
+          setStatus("Enter a thumbnail image URL or choose an image file.", "error");
+          return;
+        }
+        if (!existingImageDataUrl || image !== existingImageDataUrl) {
+          try {
+            const parsed = new URL(image);
+            if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
+              throw new Error("Unsupported protocol");
+            }
+          } catch {
+            setStatus("Thumbnail image URL must be a valid HTTP or HTTPS address.", "error");
+            return;
+          }
+        }
+      }
 
       saveButton.disabled = true;
-      setStatus(editingId ? "Saving changes…" : "Adding slide…");
+      setStatus(thumbnailFile || selectedGalleryImageFiles.length > 0
+        ? "Reading images and saving slide…"
+        : editingId ? "Saving changes…" : "Adding slide…");
       try {
+        if (thumbnailFile) image = await readImageAsDataUrl(thumbnailFile);
+        galleryImages.push(...await Promise.all(selectedGalleryImageFiles.map(readImageAsDataUrl)));
+        const slide = {
+          id,
+          date: document.getElementById("slide-date").value.trim(),
+          title: document.getElementById("slide-title").value.trim(),
+          description: document.getElementById("slide-description").value.trim(),
+          fullDescription: document.getElementById("slide-full-description").value.trim(),
+          galleryImages,
+          image,
+          order: existing ? existing.order : slides.reduce((max, item) => Math.max(max, item.order), -1) + 1
+        };
         await GoldenplaceDatabase.saveSlide(slide);
         clearForm();
         await refreshSlides();
@@ -337,6 +433,63 @@
       } finally {
         saveButton.disabled = false;
       }
+    });
+
+    galleryImageFileInput.addEventListener("change", () => {
+      const files = Array.from(galleryImageFileInput.files || []);
+      if (files.some((file) => !allowedImageTypes.has(file.type))) {
+        galleryImageFileInput.value = "";
+        selectedGalleryImageFiles = [];
+        galleryImageFileName.textContent = "JPG, PNG, WebP, GIF, or AVIF; up to 5 MB per image. Uploaded images are saved as Base64 in Firebase.";
+        setStatus("Choose JPG, PNG, WebP, GIF, or AVIF images.", "error");
+        return;
+      }
+      if (files.some((file) => file.size > maxImageFileSize)) {
+        galleryImageFileInput.value = "";
+        selectedGalleryImageFiles = [];
+        galleryImageFileName.textContent = "JPG, PNG, WebP, GIF, or AVIF; up to 5 MB per image. Uploaded images are saved as Base64 in Firebase.";
+        setStatus("Each additional image must be 5 MB or smaller.", "error");
+        return;
+      }
+      selectedGalleryImageFiles = files;
+      galleryImageFileName.textContent = files.length
+        ? `${files.length} image${files.length === 1 ? "" : "s"} selected. They will be added when you save the slide.`
+        : "JPG, PNG, WebP, GIF, or AVIF; up to 5 MB per image. Uploaded images are saved as Base64 in Firebase.";
+      if (files.length > 0) setStatus(`${files.length} additional image${files.length === 1 ? "" : "s"} selected. They will be stored in Firebase when you save the slide.`, "success");
+    });
+
+    imageFileInput.addEventListener("change", () => {
+      const file = imageFileInput.files[0];
+      if (!file) {
+        selectedImageFile = null;
+        imageFileName.textContent = "JPG, PNG, WebP, GIF, or AVIF; up to 5 MB. The original is saved as Base64 in Firebase.";
+        return;
+      }
+      if (!allowedImageTypes.has(file.type)) {
+        imageFileInput.value = "";
+        selectedImageFile = null;
+        setStatus("Choose a JPG, PNG, WebP, GIF, or AVIF image.", "error");
+        return;
+      }
+      if (file.size > maxImageFileSize) {
+        imageFileInput.value = "";
+        selectedImageFile = null;
+        setStatus("The uploaded image must be 5 MB or smaller.", "error");
+        return;
+      }
+      selectedImageFile = file;
+      existingImageDataUrl = "";
+      imageInput.value = "";
+      imageFileName.textContent = `${file.name} selected. It will replace the image URL when saved.`;
+      setStatus("Original image selected. It will be stored in Firebase when you save the slide.", "success");
+    });
+
+    imageInput.addEventListener("input", () => {
+      existingImageDataUrl = "";
+      if (!selectedImageFile) return;
+      selectedImageFile = null;
+      imageFileInput.value = "";
+      imageFileName.textContent = "JPG, PNG, WebP, GIF, or AVIF; up to 5 MB. The original is saved as Base64 in Firebase.";
     });
 
     cancelButton.addEventListener("click", clearForm);

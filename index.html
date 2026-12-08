@@ -488,10 +488,10 @@
 
     .slide-detail-panel {
       display: grid;
-      grid-template-columns: minmax(0, 1.65fr) minmax(300px, 0.85fr);
-      width: min(100%, 1280px);
-      height: min(92vh, 920px);
-      height: min(92dvh, 920px);
+      grid-template-columns: minmax(0, 1.15fr) minmax(320px, 0.9fr);
+      width: min(82%, 980px);
+      height: min(82vh, 820px);
+      height: min(82dvh, 820px);
       overflow: hidden;
       border: 2px solid rgba(255, 246, 163, 0.68);
       border-radius: 18px;
@@ -536,6 +536,7 @@
       display: block;
       width: 100%;
       max-width: 1100px;
+      max-height: calc(82dvh - 64px);
       height: auto;
       object-fit: contain;
       border: 1px solid rgba(194, 120, 73, 0.6);
@@ -556,8 +557,9 @@
       .slide-detail-panel {
         display: flex;
         flex-direction: column;
-        height: 92vh;
-        height: 92dvh;
+        width: 94%;
+        height: 86vh;
+        height: 86dvh;
       }
 
       .slide-detail-photo-column {
@@ -572,6 +574,10 @@
 
       .slide-detail-gallery {
         gap: 8px;
+      }
+
+      .slide-detail-gallery img {
+        max-height: calc(58dvh - 48px);
       }
     }
 
@@ -602,88 +608,10 @@
 <body class="relative min-h-screen w-full overflow-x-hidden">
 
   <!-- ============================================================================
-       1. ANIMATED ANIME GOLDEN SUNSET SKY & GRASSY PLAINS BACKGROUND
+       1. SUNSET IMAGE BACKGROUND & FLOATING MOTES
        ============================================================================ -->
   <div id="sunset-backdrop" class="fixed inset-0 z-0 pointer-events-none overflow-hidden" aria-hidden="true">
-    <svg class="w-full h-full object-cover" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
-      <defs>
-        <linearGradient id="skyGrad" x1="50%" y1="0%" x2="50%" y2="72%">
-          <stop offset="0%" stop-color="#e87b1e" />
-          <stop offset="32%" stop-color="#f59b28" />
-          <stop offset="68%" stop-color="#fdbd44" />
-          <stop offset="100%" stop-color="#ffe586" />
-        </linearGradient>
-
-        <radialGradient id="sunGlow" cx="56%" cy="56%" r="48%">
-          <stop offset="0%" stop-color="#fff9c4" stop-opacity="0.95" />
-          <stop offset="35%" stop-color="#ffd55a" stop-opacity="0.65" />
-          <stop offset="75%" stop-color="#f69c27" stop-opacity="0.22" />
-          <stop offset="100%" stop-color="#e87b1e" stop-opacity="0" />
-        </radialGradient>
-
-        <linearGradient id="meadowGrad" x1="50%" y1="0%" x2="50%" y2="100%">
-          <stop offset="0%" stop-color="#ffd859" />
-          <stop offset="28%" stop-color="#f7b42c" />
-          <stop offset="70%" stop-color="#e28d1b" />
-          <stop offset="100%" stop-color="#c46d12" />
-        </linearGradient>
-
-        <linearGradient id="cloudGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-          <stop offset="0%" stop-color="#fff4b8" stop-opacity="0.92" />
-          <stop offset="100%" stop-color="#fbc04b" stop-opacity="0.68" />
-        </linearGradient>
-      </defs>
-
-      <rect width="1440" height="900" fill="url(#skyGrad)" />
-      <circle cx="810" cy="495" r="540" fill="url(#sunGlow)" />
-
-      <g class="cloud-drift-1" fill="url(#cloudGrad)">
-        <ellipse cx="260" cy="250" rx="190" ry="44" />
-        <ellipse cx="215" cy="232" rx="95" ry="38" />
-        <ellipse cx="320" cy="236" rx="110" ry="36" />
-
-        <ellipse cx="1160" cy="185" rx="230" ry="48" />
-        <ellipse cx="1095" cy="166" rx="115" ry="38" />
-        <ellipse cx="1235" cy="170" rx="120" ry="35" />
-      </g>
-
-      <g class="cloud-drift-2" fill="rgba(255, 241, 174, 0.52)">
-        <ellipse cx="590" cy="435" rx="260" ry="42" />
-        <ellipse cx="515" cy="418" rx="125" ry="32" />
-        <ellipse cx="685" cy="420" rx="135" ry="30" />
-
-        <ellipse cx="1020" cy="450" rx="280" ry="46" />
-        <ellipse cx="950" cy="430" rx="130" ry="36" />
-      </g>
-
-      <path
-        d="M0 618 Q180 604 360 615 T720 612 T1080 616 T1440 608 L1440 650 L0 650 Z"
-        fill="#df8a1c"
-        opacity="0.65"
-      />
-
-      <path
-        d="M0 632 Q360 622 720 630 T1440 626 L1440 900 L0 900 Z"
-        fill="url(#meadowGrad)"
-      />
-
-      <g fill="#b96712" opacity="0.55">
-        <path d="M90 735 L96 710 L102 735 L109 715 L112 735 Z" />
-        <path d="M245 775 L251 748 L257 775 L265 752 L268 775 Z" />
-        <path d="M410 742 L415 720 L420 742 L426 724 L429 742 Z" />
-        <path d="M1180 760 L1186 732 L1192 760 L1200 736 L1203 760 Z" />
-        <path d="M1325 795 L1331 764 L1337 795 L1345 770 L1348 795 Z" />
-      </g>
-
-      <g fill="#fffbe0" opacity="0.82">
-        <circle cx="155" cy="842" r="3.5" />
-        <circle cx="290" cy="868" r="2.8" />
-        <circle cx="520" cy="832" r="3.2" />
-        <circle cx="965" cy="855" r="3.4" />
-        <circle cx="1210" cy="838" r="2.8" />
-        <circle cx="1365" cy="872" r="3.6" />
-      </g>
-    </svg>
+    <img src="images/sunset.jpg" alt="" class="absolute inset-0 w-full h-full object-cover" />
 
     <span class="light-mote absolute top-[22%] left-[38%] w-2 h-2 rounded-full bg-[#fff9c4] shadow-[0_0_8px_#fff59d]" style="animation-delay: 0s;"></span>
     <span class="light-mote absolute top-[34%] left-[64%] w-2.5 h-2.5 rounded-full bg-[#fff9c4] shadow-[0_0_10px_#fff59d]" style="animation-delay: 1.2s;"></span>
@@ -792,27 +720,6 @@
       </div>
 
       <div class="flex items-center gap-2">
-        <button
-          id="toggle-autocycle-btn"
-          type="button"
-          aria-pressed="false"
-          class="px-3 py-1.5 rounded-full bg-[#fff69e]/90 hover:bg-[#fff69e] border-2 border-[#c27849] text-[#2b1d0e] text-xs font-semibold shadow-md flex items-center gap-1.5 cursor-pointer transition-transform active:scale-95"
-        >
-          <span id="autocycle-dot" class="w-2 h-2 rounded-full bg-[#9a5b21]/50"></span>
-          <span>Auto Cycle: Off</span>
-        </button>
-
-        <button
-          id="toggle-editor-btn"
-          type="button"
-          aria-label="Manage timeline slides"
-          class="px-3.5 py-1.5 rounded-full bg-[#fff69e]/90 hover:bg-[#fff69e] border-2 border-[#c27849] text-[#2b1d0e] text-xs font-semibold shadow-md flex items-center gap-1.5 cursor-pointer transition-transform active:scale-95"
-        >
-          <svg class="w-4 h-4 text-[#9a5b21]" viewBox="0 0 20 20" fill="currentColor">
-            <path d="M13.586 3.586a2 2 0 112.828 2.828l-.793.793-2.828-2.828.793-.793zM11.379 5.793L3 14.172V17h2.828l8.38-8.379-2.83-2.828z" />
-          </svg>
-          <span>Manage Slides</span>
-        </button>
       </div>
     </header>
 
@@ -927,9 +834,7 @@
       <section class="slide-detail-photo-column slide-detail-scroll" aria-labelledby="slide-detail-gallery-title">
         <h2 id="slide-detail-gallery-title" class="mb-4 text-sm font-semibold uppercase tracking-wider text-white/75">Photos</h2>
         <div id="slide-detail-gallery" class="slide-detail-gallery"></div>
-        <p id="slide-detail-gallery-empty" class="hidden mt-4 text-sm text-white/70">
-            Add more photo URLs for this slide in the slide manager.
-        </p>
+        <p id="slide-detail-gallery-empty" class="hidden mt-4 text-sm text-white/70"></p>
       </section>
 
       <aside class="slide-detail-sidebar slide-detail-scroll">
@@ -1001,12 +906,12 @@
           />
         </div>
         <div>
-          <label class="block text-xs font-medium mb-1" for="input-song-url">Optional Audio URL (.mp3 / .ogg / .wav)</label>
+          <label class="block text-xs font-medium mb-1" for="input-song-url">Background music file or URL</label>
           <input
             id="input-song-url"
-            type="url"
+            type="text"
             class="w-full px-3 py-1.5 rounded-lg bg-white border border-[#c27849]/60 focus:outline-none focus:ring-2 focus:ring-[#c27849]"
-            placeholder="Leave blank for built-in sunset chime + timer"
+            placeholder="audio/goldenhour.mp3 or https://example.com/song.mp3"
           />
         </div>
       </div>
@@ -1094,7 +999,7 @@
     </div>
   </aside>
 
-  <audio id="custom-audio-player" preload="metadata"></audio>
+  <audio id="custom-audio-player" preload="metadata" loop></audio>
 
   <!-- ============================================================================
        5. JAVASCRIPT APPLICATION LOGIC
@@ -1124,9 +1029,12 @@
 
     const DEFAULT_LANDSCAPE_IMG = createDefaultLandscapeDataUrl("#6ea814");
 
+    const DEFAULT_SONG_TITLE = "Golden Hour";
+    const DEFAULT_SONG_URL = "audio/goldenhour.mp3";
+
     const defaultAppData = {
-      songTitle: "{Song title}",
-      songUrl: "",
+      songTitle: DEFAULT_SONG_TITLE,
+      songUrl: DEFAULT_SONG_URL,
       slides: [
         { id: "slide-1", title: "{Title}", description: "{Description}", fullDescription: "", galleryImages: [], date: "{Date}", image: "" },
         { id: "slide-2", title: "{Title}", description: "{Description}", fullDescription: "", galleryImages: [], date: "{Date}", image: "" },
@@ -1146,8 +1054,12 @@
           return JSON.parse(JSON.stringify(defaultAppData));
         }
         return {
-          songTitle: typeof parsed.songTitle === "string" ? parsed.songTitle : "{Song title}",
-          songUrl: typeof parsed.songUrl === "string" ? parsed.songUrl : "",
+          songTitle: typeof parsed.songTitle === "string" && parsed.songTitle.trim() && parsed.songTitle !== "{Song title}"
+            ? parsed.songTitle
+            : DEFAULT_SONG_TITLE,
+          songUrl: typeof parsed.songUrl === "string" && parsed.songUrl.trim()
+            ? parsed.songUrl
+            : DEFAULT_SONG_URL,
           slides: parsed.slides.map((s, idx) => ({
             id: s.id || `slide-${idx + 1}`,
             title: typeof s.title === "string" && s.title.trim() !== "" ? s.title : "{Title}",
@@ -1194,6 +1106,43 @@
       } catch (error) {
         console.error("Could not load timeline slides:", error);
         showDatabaseStatus(`Could not load shared slides: ${error.message} Showing local saved data.`, true);
+      }
+    }
+
+    async function loadDatabaseAudioSettings() {
+      try {
+        const settings = await GoldenplaceDatabase.getAudioSettings();
+        if (settings) {
+          appState.songTitle = settings.songTitle || DEFAULT_SONG_TITLE;
+          appState.songUrl = settings.songUrl;
+        } else {
+          appState.songTitle = DEFAULT_SONG_TITLE;
+          appState.songUrl = DEFAULT_SONG_URL;
+          await GoldenplaceDatabase.saveAudioSettings({
+            songTitle: appState.songTitle,
+            songUrl: appState.songUrl
+          });
+        }
+        saveState();
+        renderSlides();
+        updateAudioTimerUI();
+      } catch (error) {
+        console.error("Could not load background music settings:", error);
+        showDatabaseStatus(`Could not load background music settings from Firebase: ${error.message}`, true);
+      }
+    }
+
+    async function saveDatabaseAudioSettings() {
+      const settings = {
+        songTitle: appState.songTitle,
+        songUrl: appState.songUrl
+      };
+      try {
+        await GoldenplaceDatabase.saveAudioSettings(settings);
+        showDatabaseStatus("Background music settings saved to Firebase.", false);
+      } catch (error) {
+        console.error("Could not save background music settings:", error);
+        showDatabaseStatus(`Could not save background music settings to Firebase: ${error.message}`, true);
       }
     }
 
@@ -1245,7 +1194,6 @@
         image.onerror = () => { image.hidden = true; };
         gallery.appendChild(image);
       });
-      document.getElementById("slide-detail-gallery-empty").classList.toggle("hidden", galleryImages.length > 0);
       document.getElementById("slide-detail-description").textContent =
         slide.fullDescription || "No full detail description has been added yet.";
 
@@ -1375,6 +1323,52 @@
       if (nextNode) nextNode.hidden = !hasNext;
     }
 
+    let centerDescriptionTimer = null;
+    let centerDescriptionSlideId = null;
+    let centerDescriptionText = "";
+
+    function renderCenterDescription(slide) {
+      const descriptionElement = document.getElementById("slot-center-desc");
+      const description = slide.description || "{Description}";
+      if (slide.id === centerDescriptionSlideId) {
+        if (description === centerDescriptionText) return;
+        if (centerDescriptionTimer !== null) clearInterval(centerDescriptionTimer);
+        centerDescriptionTimer = null;
+        centerDescriptionText = description;
+        descriptionElement.textContent = description;
+        return;
+      }
+
+      if (centerDescriptionTimer !== null) clearInterval(centerDescriptionTimer);
+      centerDescriptionSlideId = slide.id;
+      centerDescriptionText = description;
+      if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        descriptionElement.textContent = description;
+        centerDescriptionTimer = null;
+        return;
+      }
+
+      const characters = Array.from(description);
+      let characterIndex = 0;
+      descriptionElement.textContent = "";
+      centerDescriptionTimer = window.setInterval(() => {
+        characterIndex += 1;
+        descriptionElement.textContent = characters.slice(0, characterIndex).join("");
+        if (characterIndex >= characters.length) {
+          clearInterval(centerDescriptionTimer);
+          centerDescriptionTimer = null;
+        }
+      }, 22);
+    }
+
+    function finishCenterDescriptionAnimation() {
+      if (centerDescriptionTimer !== null) {
+        clearInterval(centerDescriptionTimer);
+        centerDescriptionTimer = null;
+      }
+      document.getElementById("slot-center-desc").textContent = centerDescriptionText;
+    }
+
     function renderCarouselSlot(role, slide, alt) {
       const imageBox = getCarouselSlot(role, ".image-holder");
       imageBox.hidden = false;
@@ -1386,8 +1380,12 @@
       const card = getCarouselSlot(role, ".memory-card");
       card.hidden = false;
       card.querySelector(".title").textContent = slide.title || "{Title}";
-      card.querySelector(".carousel__item-body > div:nth-child(2)").textContent =
-        slide.description || "{Description}";
+      if (role === "center") {
+        renderCenterDescription(slide);
+      } else {
+        card.querySelector(".carousel__item-body > div:nth-child(2)").textContent =
+          slide.description || "{Description}";
+      }
       if (role === "center") {
         const detailLabel = `Open details for ${slide.title || "the current slide"}`;
         imageBox.setAttribute("aria-label", detailLabel);
@@ -1615,6 +1613,7 @@
     function navigateTimeline(direction) {
       const targetIndex = currentIndex + direction;
       if (isAnimating || targetIndex < 0 || targetIndex >= appState.slides.length) return;
+      finishCenterDescriptionAnimation();
       isAnimating = true;
 
       const slotElements = {
@@ -1841,7 +1840,7 @@
       }
     }
 
-    function toggleAudioPlayback() {
+    async function toggleAudioPlayback() {
       const customPlayer = document.getElementById("custom-audio-player");
 
       if (isPlayingAudio) {
@@ -1859,14 +1858,18 @@
       setWaveformPlayingVisual(true);
 
       if (appState.songUrl && appState.songUrl.trim() !== "") {
-        if (customPlayer.src !== appState.songUrl.trim()) {
-          customPlayer.src = appState.songUrl.trim();
+        try {
+          const audioUrl = new URL(appState.songUrl.trim(), document.baseURI).href;
+          if (customPlayer.src !== audioUrl) {
+            customPlayer.src = audioUrl;
+            customPlayer.load();
+          }
+          await customPlayer.play();
+        } catch (error) {
+          isPlayingAudio = false;
+          setWaveformPlayingVisual(false);
+          showDatabaseStatus(`Could not play the background music: ${error.message}`, true);
         }
-        customPlayer.play().catch(() => {
-          let step = 0;
-          playAmbientSunsetNote(step++);
-          chimeInterval = setInterval(() => playAmbientSunsetNote(step++), 950);
-        });
       } else {
         let step = 0;
         playAmbientSunsetNote(step++);
@@ -2050,11 +2053,13 @@
         saveState();
         renderSlides();
       });
+      document.getElementById("input-song-title").addEventListener("change", saveDatabaseAudioSettings);
 
       document.getElementById("input-song-url").addEventListener("input", (e) => {
         appState.songUrl = e.target.value;
         saveState();
       });
+      document.getElementById("input-song-url").addEventListener("change", saveDatabaseAudioSettings);
 
       document.getElementById("input-slide-title").addEventListener("input", (e) => {
         appState.slides[currentIndex].title = e.target.value;
@@ -2121,7 +2126,7 @@
       renderSlides();
       updateAudioTimerUI();
       setupEventListeners();
-      loadDatabaseSlides();
+      loadDatabaseSlides().then(loadDatabaseAudioSettings);
       requestAnimationFrame(positionPlaneAtLanding);
     });
   </script>

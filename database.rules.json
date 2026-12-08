@@ -9,6 +9,13 @@
         "$slideId": {
           ".validate": "newData.hasChildren(['id', 'title', 'description', 'date', 'image', 'order']) && newData.child('id').isString() && newData.child('id').val() == $slideId && newData.child('title').isString() && newData.child('description').isString() && newData.child('date').isString() && newData.child('image').isString() && newData.child('order').isNumber()"
         }
+      },
+      "settings": {
+        "audio": {
+          ".read": true,
+          ".write": true,
+          ".validate": "newData.hasChildren(['songTitle', 'songUrl']) && newData.child('songTitle').isString() && newData.child('songUrl').isString()"
+        }
       }
     }
   }

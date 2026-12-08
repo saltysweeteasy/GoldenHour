@@ -77,5 +77,33 @@
     });
   }
 
-  window.GoldenplaceDatabase = Object.freeze({ listSlides, saveSlide, deleteSlide });
+  function getAudioSettings() {
+    return request(config.audioPath).then((settings) => {
+      if (settings === null) return null;
+      if (
+        typeof settings !== "object" ||
+        typeof settings.songTitle !== "string" ||
+        typeof settings.songUrl !== "string"
+      ) {
+        throw new Error("Firebase audio settings must contain string songTitle and songUrl values.");
+      }
+      return { songTitle: settings.songTitle, songUrl: settings.songUrl };
+    });
+  }
+
+  function saveAudioSettings(settings) {
+    return request(config.audioPath, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(settings)
+    });
+  }
+
+  window.GoldenplaceDatabase = Object.freeze({
+    listSlides,
+    saveSlide,
+    deleteSlide,
+    getAudioSettings,
+    saveAudioSettings
+  });
 })();
