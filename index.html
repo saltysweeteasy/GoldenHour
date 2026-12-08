@@ -1,0 +1,2129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Golden Sunset Timeline</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #f49b24;
+      user-select: none;
+    }
+
+    #app-stage {
+      height: 100vh;
+      height: 100dvh;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    /* Animated Sunset Clouds & Floating Light Motes */
+    @keyframes cloudDriftSlow {
+      0% { transform: translateX(-12px); }
+      50% { transform: translateX(14px); }
+      100% { transform: translateX(-12px); }
+    }
+
+    @keyframes cloudDriftReverse {
+      0% { transform: translateX(12px); }
+      50% { transform: translateX(-14px); }
+      100% { transform: translateX(12px); }
+    }
+
+    @keyframes moteFloat {
+      0%, 100% {
+        transform: translateY(0px) scale(1);
+        opacity: 0.45;
+      }
+      50% {
+        transform: translateY(-16px) scale(1.25);
+        opacity: 0.95;
+      }
+    }
+
+    .cloud-drift-1 {
+      animation: cloudDriftSlow 26s ease-in-out infinite;
+    }
+
+    .cloud-drift-2 {
+      animation: cloudDriftReverse 32s ease-in-out infinite;
+    }
+
+    .light-mote {
+      animation: moteFloat 5s ease-in-out infinite;
+    }
+
+    /* Frosted Glass Top-Left Audio Widget matching the reference diamond-lattice glow */
+    .song-widget-glass {
+      background:
+        linear-gradient(135deg, rgba(255, 255, 255, 0.42) 0%, rgba(255, 232, 185, 0.28) 50%, rgba(255, 255, 255, 0.36) 100%);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 2px solid rgba(255, 250, 235, 0.72);
+      border-radius: 26px;
+      box-shadow:
+        0 10px 28px rgba(168, 88, 12, 0.24),
+        inset 0 1px 12px rgba(255, 255, 255, 0.75);
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Subtle diamond lattice sheen inside frosted glass header */
+    .song-widget-glass::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(35deg, rgba(255, 255, 255, 0.16) 1px, transparent 1px),
+        linear-gradient(-35deg, rgba(255, 255, 255, 0.16) 1px, transparent 1px);
+      background-size: 36px 36px;
+      pointer-events: none;
+    }
+
+    /* Image Holder Styling */
+    .image-holder {
+      border: 2.5px solid #c27849;
+      border-radius: 6px;
+      background: linear-gradient(180deg, #b8e4ff 0%, #eaf7ff 65%, #7cb518 65%, #5c940d 100%);
+      box-shadow: 0 8px 20px rgba(135, 68, 8, 0.22);
+      overflow: hidden;
+      transition: left 0.82s cubic-bezier(0.22, 1, 0.36, 1), transform 0.82s cubic-bezier(0.22, 1, 0.36, 1), scale 0.82s cubic-bezier(0.22, 1, 0.36, 1), width 0.82s cubic-bezier(0.22, 1, 0.36, 1), height 0.82s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease, box-shadow 0.35s ease;
+    }
+
+    .image-holder:hover {
+      box-shadow: 0 12px 26px rgba(135, 68, 8, 0.34);
+    }
+
+    /* Pastel Cream-Yellow Description Cards with Terracotta Border (#c27849) */
+    .memory-card {
+      background-color: #fff69e;
+      border: 4.5px solid #c27849;
+      border-radius: 4px;
+      box-shadow: 0 10px 24px rgba(138, 72, 12, 0.24);
+      color: #1f1a14;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      text-align: center;
+      transition: left 0.82s cubic-bezier(0.22, 1, 0.36, 1), top 0.82s cubic-bezier(0.22, 1, 0.36, 1), transform 0.82s cubic-bezier(0.22, 1, 0.36, 1), scale 0.82s cubic-bezier(0.22, 1, 0.36, 1), width 0.82s cubic-bezier(0.22, 1, 0.36, 1), height 0.82s cubic-bezier(0.22, 1, 0.36, 1), padding 0.82s cubic-bezier(0.22, 1, 0.36, 1), border-width 0.82s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.82s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
+    }
+
+    .memory-card-center {
+      border-width: 5px;
+      box-shadow: 0 14px 32px rgba(138, 72, 12, 0.3);
+    }
+
+    /* Carousel Transition  Architecture (.wrapper > .carousel / .carousel__item / .carousel__item-head / .carousel__item-body) */
+    .wrapper {
+      position: relative;
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .carousel {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }s
+
+    #timeline-carousel {
+      transform: translateY(-28px);
+    }
+
+    .carousel__item {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      filter: drop-shadow(0 2px 2px #555);
+      will-change: transform, opacity;
+    }
+
+    .carousel__item-head {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .carousel__item-body {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      text-align: center;
+    }
+
+    .carousel__item-body .title {
+      text-transform: none;
+      margin-top: 0;
+    }
+
+    /* Date Pill above Center Image Holder */
+    .date-pill {
+      background-color: #fff69e;
+      border: 4.5px solid #c27849;
+      border-radius: 9999px;
+      box-shadow: 0 8px 20px rgba(138, 72, 12, 0.24);
+      color: #1f1a14;
+      transition: transform 0.35s ease, opacity 0.35s ease;
+    }
+
+    /* Navigation Triangle Buttons */
+    .nav-arrow-btn {
+      cursor: pointer;
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.2s ease;
+      filter: drop-shadow(0 4px 10px rgba(138, 72, 12, 0.28));
+    }
+
+    .nav-arrow-btn:hover {
+      transform: scale(1.1);
+      filter: drop-shadow(0 6px 14px rgba(138, 72, 12, 0.38)) brightness(1.04);
+    }
+
+    .nav-arrow-btn:active {
+      transform: scale(0.93);
+    }
+
+    .nav-arrow-btn:disabled {
+      cursor: not-allowed;
+      filter: grayscale(0.5);
+      opacity: 0.38;
+    }
+
+    .nav-arrow-btn:disabled:hover {
+      transform: none;
+    }
+
+    /* Timeline Small Yellow Dots */
+    .timeline-small-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 9999px;
+      background-color: rgba(255, 245, 165, 0.72);
+      border: 1.5px solid #c27849;
+      box-shadow: 0 1px 4px rgba(160, 90, 15, 0.2);
+      flex-shrink: 0;
+    }
+
+    @media (max-width: 768px) {
+      .timeline-small-dot {
+        width: 8px;
+        height: 8px;
+      }
+    }
+
+    /* Timeline Larger Glowing Pink-Orange Milestone Nodes */
+    .timeline-milestone-node {
+      width: 24px;
+      height: 24px;
+      border-radius: 9999px;
+      background: linear-gradient(135deg, #f472b6 0%, #fb7185 45%, #fbbf24 100%);
+      box-shadow:
+        0 0 12px rgba(244, 114, 182, 0.75),
+        0 2px 6px rgba(160, 75, 15, 0.3);
+      flex-shrink: 0;
+      transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.35s ease;
+      cursor: pointer;
+    }
+
+    .timeline-milestone-node:hover {
+      transform: translate(-50%, -50%) scale(1.22);
+    }
+
+    .timeline-milestone-node.active-center {
+      width: 26px;
+      height: 26px;
+      box-shadow:
+        0 0 18px rgba(255, 130, 175, 0.95),
+        0 0 6px rgba(255, 255, 255, 0.8);
+    }
+
+    /* Far-Left (14.5%), Center (50%), and Far-Right (85.5%) Horizontal Slot Anchors
+       with outward 3D perspective slants (left slants outward left, right slants outward right) */
+    .carousel-slot-left {
+      position: absolute;
+      left: 14.5%;
+      transform: translateX(-50%) perspective(900px) rotateY(-18deg) rotateZ(3deg);
+      scale: 0.78;
+      opacity: 0.68;
+    }
+
+    .carousel-slot-center {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%) perspective(900px) rotateY(0deg) rotateZ(0deg);
+      scale: 1;
+      opacity: 1;
+    }
+
+    .carousel-slot-right {
+      position: absolute;
+      left: 85.5%;
+      transform: translateX(-50%) perspective(900px) rotateY(18deg) rotateZ(-3deg);
+      scale: 0.78;
+      opacity: 0.68;
+    }
+
+    .image-holder.carousel-slot-left,
+    .image-holder.carousel-slot-right {
+      width: 96px;
+      height: 66px;
+    }
+
+    .image-holder.carousel-slot-center {
+      width: 210px;
+      height: 132px;
+    }
+
+    .memory-card.carousel-slot-left,
+    .memory-card.carousel-slot-right {
+      width: 98px;
+      height: 126px;
+      padding: 12px 8px 8px;
+    }
+
+    .memory-card.carousel-slot-center {
+      width: 198px;
+      height: 212px;
+      top: -40px;
+      padding: 36px 16px 16px;
+    }
+
+    .memory-card.carousel-slot-left .title,
+    .memory-card.carousel-slot-right .title {
+      font-size: 13px;
+      margin-bottom: 8px;
+    }
+
+    .memory-card .title,
+    .memory-card .carousel__item-body > div:nth-child(2) {
+      transition: font-size 0.82s cubic-bezier(0.22, 1, 0.36, 1), margin-bottom 0.82s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .memory-card.carousel-slot-left .carousel__item-body > div:nth-child(2),
+    .memory-card.carousel-slot-right .carousel__item-body > div:nth-child(2) {
+      font-size: 12px;
+    }
+
+    .memory-card.carousel-slot-center .title {
+      font-size: 15.5px;
+      margin-bottom: 16px;
+    }
+
+    .memory-card.carousel-slot-center .carousel__item-body > div:nth-child(2) {
+      font-size: 14px;
+    }
+
+    .carousel-slot-exit-left {
+      left: -15%;
+      scale: 0.5;
+      opacity: 0;
+    }
+
+    .carousel-slot-exit-right {
+      left: 115%;
+      scale: 0.5;
+      opacity: 0;
+    }
+
+    .carousel-slot-enter-left {
+      left: -15%;
+      scale: 0.5;
+      opacity: 0;
+    }
+
+    .carousel-slot-enter-right {
+      left: 115%;
+      scale: 0.5;
+      opacity: 0;
+    }
+
+    .carousel-slot-reset {
+      transition: none !important;
+    }
+
+    @media (max-width: 639px) {
+      .carousel-slot-left {
+        left: 20%;
+        transform: translateX(-50%) perspective(700px) rotateY(-15deg) rotateZ(2.5deg);
+      }
+      .carousel-slot-right {
+        left: 80%;
+        transform: translateX(-50%) perspective(700px) rotateY(15deg) rotateZ(-2.5deg);
+      }
+
+      .image-holder.carousel-slot-left,
+      .image-holder.carousel-slot-right {
+        width: 96px;
+        height: 66px;
+      }
+
+      .image-holder.carousel-slot-center {
+        width: 210px;
+        height: 132px;
+      }
+
+      .memory-card.carousel-slot-left,
+      .memory-card.carousel-slot-right {
+        width: 98px;
+        height: 126px;
+      }
+
+      .memory-card.carousel-slot-center {
+        width: 198px;
+        height: 212px;
+      }
+    }
+
+    @media (min-width: 640px) {
+      .image-holder.carousel-slot-left,
+      .image-holder.carousel-slot-right {
+        width: 132px;
+        height: 88px;
+      }
+
+      .image-holder.carousel-slot-center {
+        width: 308px;
+        height: 188px;
+      }
+
+      .memory-card.carousel-slot-left,
+      .memory-card.carousel-slot-right {
+        width: 124px;
+        height: 156px;
+      }
+
+      .memory-card.carousel-slot-center {
+        width: 266px;
+        height: 268px;
+      }
+
+      .memory-card.carousel-slot-left .title,
+      .memory-card.carousel-slot-right .title {
+        font-size: 14px;
+      }
+
+      .memory-card.carousel-slot-left .carousel__item-body > div:nth-child(2),
+      .memory-card.carousel-slot-right .carousel__item-body > div:nth-child(2) {
+        font-size: 13.5px;
+      }
+
+      .memory-card.carousel-slot-center .title {
+        font-size: 17.5px;
+      }
+
+      .memory-card.carousel-slot-center .carousel__item-body > div:nth-child(2) {
+        font-size: 16px;
+      }
+    }
+
+    /* Paper Airplane Container */
+    #paper-plane-actor {
+      position: absolute;
+      z-index: 45;
+      pointer-events: auto;
+      width: 112px;
+      height: 78px;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      cursor: pointer;
+      transform-origin: 50% 50%;
+      filter: drop-shadow(0 6px 12px rgba(78, 36, 4, 0.38));
+      will-change: transform, left, top;
+    }
+
+    #paper-plane-actor:focus-visible {
+      outline: 3px solid #fff9c4;
+      outline-offset: 3px;
+      border-radius: 8px;
+    }
+
+    .detail-trigger {
+      cursor: pointer;
+    }
+
+    .slide-detail-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow-y: auto;
+      padding: 20px 14px;
+      background: rgba(15, 11, 8, 0.82);
+      backdrop-filter: blur(7px);
+      -webkit-backdrop-filter: blur(7px);
+    }
+
+    .slide-detail-overlay[hidden] {
+      display: none;
+    }
+
+    .slide-detail-panel {
+      display: grid;
+      grid-template-columns: minmax(0, 1.65fr) minmax(300px, 0.85fr);
+      width: min(100%, 1280px);
+      height: min(92vh, 920px);
+      height: min(92dvh, 920px);
+      overflow: hidden;
+      border: 2px solid rgba(255, 246, 163, 0.68);
+      border-radius: 18px;
+      background: #fff8df;
+      color: #2b1d0e;
+      box-shadow: 0 24px 80px rgba(0, 0, 0, 0.52);
+    }
+
+    .slide-detail-photo-column {
+      min-width: 0;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 22px;
+      background: #171614;
+      color: #fff8df;
+    }
+
+    .slide-detail-sidebar {
+      min-width: 0;
+      min-height: 0;
+      overflow-y: auto;
+      background: #fff8df;
+    }
+
+    .slide-detail-scroll::-webkit-scrollbar {
+      width: 8px;
+    }
+
+    .slide-detail-scroll::-webkit-scrollbar-thumb {
+      border-radius: 9999px;
+      background: rgba(194, 120, 73, 0.62);
+    }
+
+    .slide-detail-gallery {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .slide-detail-gallery img {
+      display: block;
+      width: 100%;
+      max-width: 1100px;
+      height: auto;
+      object-fit: contain;
+      border: 1px solid rgba(194, 120, 73, 0.6);
+      border-radius: 6px;
+      background: #090909;
+    }
+
+    .slide-detail-description {
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    @media (max-width: 760px) {
+      .slide-detail-overlay {
+        padding: 10px;
+      }
+
+      .slide-detail-panel {
+        display: flex;
+        flex-direction: column;
+        height: 92vh;
+        height: 92dvh;
+      }
+
+      .slide-detail-photo-column {
+        flex: 1 1 55%;
+        max-height: 58%;
+        padding: 14px;
+      }
+
+      .slide-detail-sidebar {
+        flex: 1 1 45%;
+      }
+
+      .slide-detail-gallery {
+        gap: 8px;
+      }
+    }
+
+    @keyframes planeIdleBob {
+      0%, 100% {
+        transform: translate(-50%, -50%) rotate(-8deg) translateY(-8px);
+      }
+      50% {
+        transform: translate(-50%, -50%) rotate(-6deg) translateY(8px);
+      }
+    }
+
+    .plane-landed {
+      animation: planeIdleBob 4.8s ease-in-out infinite;
+    }
+
+    /* Custom Scrollbar for Edit Drawer */
+    .drawer-scroll::-webkit-scrollbar {
+      width: 6px;
+    }
+    .drawer-scroll::-webkit-scrollbar-thumb {
+      background: rgba(194, 120, 73, 0.55);
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+
+<body class="relative min-h-screen w-full overflow-x-hidden">
+
+  <!-- ============================================================================
+       1. ANIMATED ANIME GOLDEN SUNSET SKY & GRASSY PLAINS BACKGROUND
+       ============================================================================ -->
+  <div id="sunset-backdrop" class="fixed inset-0 z-0 pointer-events-none overflow-hidden" aria-hidden="true">
+    <svg class="w-full h-full object-cover" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="skyGrad" x1="50%" y1="0%" x2="50%" y2="72%">
+          <stop offset="0%" stop-color="#e87b1e" />
+          <stop offset="32%" stop-color="#f59b28" />
+          <stop offset="68%" stop-color="#fdbd44" />
+          <stop offset="100%" stop-color="#ffe586" />
+        </linearGradient>
+
+        <radialGradient id="sunGlow" cx="56%" cy="56%" r="48%">
+          <stop offset="0%" stop-color="#fff9c4" stop-opacity="0.95" />
+          <stop offset="35%" stop-color="#ffd55a" stop-opacity="0.65" />
+          <stop offset="75%" stop-color="#f69c27" stop-opacity="0.22" />
+          <stop offset="100%" stop-color="#e87b1e" stop-opacity="0" />
+        </radialGradient>
+
+        <linearGradient id="meadowGrad" x1="50%" y1="0%" x2="50%" y2="100%">
+          <stop offset="0%" stop-color="#ffd859" />
+          <stop offset="28%" stop-color="#f7b42c" />
+          <stop offset="70%" stop-color="#e28d1b" />
+          <stop offset="100%" stop-color="#c46d12" />
+        </linearGradient>
+
+        <linearGradient id="cloudGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#fff4b8" stop-opacity="0.92" />
+          <stop offset="100%" stop-color="#fbc04b" stop-opacity="0.68" />
+        </linearGradient>
+      </defs>
+
+      <rect width="1440" height="900" fill="url(#skyGrad)" />
+      <circle cx="810" cy="495" r="540" fill="url(#sunGlow)" />
+
+      <g class="cloud-drift-1" fill="url(#cloudGrad)">
+        <ellipse cx="260" cy="250" rx="190" ry="44" />
+        <ellipse cx="215" cy="232" rx="95" ry="38" />
+        <ellipse cx="320" cy="236" rx="110" ry="36" />
+
+        <ellipse cx="1160" cy="185" rx="230" ry="48" />
+        <ellipse cx="1095" cy="166" rx="115" ry="38" />
+        <ellipse cx="1235" cy="170" rx="120" ry="35" />
+      </g>
+
+      <g class="cloud-drift-2" fill="rgba(255, 241, 174, 0.52)">
+        <ellipse cx="590" cy="435" rx="260" ry="42" />
+        <ellipse cx="515" cy="418" rx="125" ry="32" />
+        <ellipse cx="685" cy="420" rx="135" ry="30" />
+
+        <ellipse cx="1020" cy="450" rx="280" ry="46" />
+        <ellipse cx="950" cy="430" rx="130" ry="36" />
+      </g>
+
+      <path
+        d="M0 618 Q180 604 360 615 T720 612 T1080 616 T1440 608 L1440 650 L0 650 Z"
+        fill="#df8a1c"
+        opacity="0.65"
+      />
+
+      <path
+        d="M0 632 Q360 622 720 630 T1440 626 L1440 900 L0 900 Z"
+        fill="url(#meadowGrad)"
+      />
+
+      <g fill="#b96712" opacity="0.55">
+        <path d="M90 735 L96 710 L102 735 L109 715 L112 735 Z" />
+        <path d="M245 775 L251 748 L257 775 L265 752 L268 775 Z" />
+        <path d="M410 742 L415 720 L420 742 L426 724 L429 742 Z" />
+        <path d="M1180 760 L1186 732 L1192 760 L1200 736 L1203 760 Z" />
+        <path d="M1325 795 L1331 764 L1337 795 L1345 770 L1348 795 Z" />
+      </g>
+
+      <g fill="#fffbe0" opacity="0.82">
+        <circle cx="155" cy="842" r="3.5" />
+        <circle cx="290" cy="868" r="2.8" />
+        <circle cx="520" cy="832" r="3.2" />
+        <circle cx="965" cy="855" r="3.4" />
+        <circle cx="1210" cy="838" r="2.8" />
+        <circle cx="1365" cy="872" r="3.6" />
+      </g>
+    </svg>
+
+    <span class="light-mote absolute top-[22%] left-[38%] w-2 h-2 rounded-full bg-[#fff9c4] shadow-[0_0_8px_#fff59d]" style="animation-delay: 0s;"></span>
+    <span class="light-mote absolute top-[34%] left-[64%] w-2.5 h-2.5 rounded-full bg-[#fff9c4] shadow-[0_0_10px_#fff59d]" style="animation-delay: 1.2s;"></span>
+    <span class="light-mote absolute top-[48%] left-[28%] w-1.5 h-1.5 rounded-full bg-[#ffffff] shadow-[0_0_8px_#fff9c4]" style="animation-delay: 2.1s;"></span>
+    <span class="light-mote absolute top-[52%] left-[74%] w-2 h-2 rounded-full bg-[#fff9c4] shadow-[0_0_9px_#fff59d]" style="animation-delay: 3.0s;"></span>
+    <span class="light-mote absolute top-[28%] left-[82%] w-1.5 h-1.5 rounded-full bg-[#ffffff] shadow-[0_0_8px_#fff59d]" style="animation-delay: 0.7s;"></span>
+  </div>
+
+  <!-- ============================================================================
+       2. PAPER AIRPLANE FLIGHT TRAIL CANVAS & FOLDED PAPER AIRPLANE ACTOR
+       ============================================================================ -->
+  <canvas id="flight-trail-canvas" class="fixed inset-0 z-30 pointer-events-none"></canvas>
+
+  <button
+    id="paper-plane-actor"
+    class="plane-landed"
+    type="button"
+    aria-label="Open details for the current slide"
+    title="Open current slide details"
+  >
+    <svg viewBox="0 0 140 96" class="w-full h-full overflow-visible" xmlns="http://www.w3.org/2000/svg">
+      <polygon points="8,48 134,12 66,68" fill="rgba(78, 36, 4, 0.24)" transform="translate(2, 7)" />
+      <polygon points="6,44 134,10 52,55" fill="#ffffff" stroke="#5c3814" stroke-width="2" stroke-linejoin="round" />
+      <polygon points="52,55 134,10 64,67" fill="#d8dee9" stroke="#5c3814" stroke-width="1.8" stroke-linejoin="round" />
+      <polygon points="52,55 64,67 55,86" fill="#9aa5b4" stroke="#5c3814" stroke-width="1.8" stroke-linejoin="round" />
+      <polygon points="64,67 134,10 92,74" fill="#f8fafc" stroke="#5c3814" stroke-width="2" stroke-linejoin="round" />
+    </svg>
+  </button>
+
+  <!-- ============================================================================
+       3. MAIN FOREGROUND UI LAYOUT
+       ============================================================================ -->
+  <main id="app-stage" class="relative z-10 w-full min-h-screen flex flex-col justify-between px-3 sm:px-6 py-4 sm:py-5">
+
+    <!-- TOP BAR: Frosted Glass Music Player Widget (Top-Left) + Controls (Top-Right) -->
+    <header class="w-full flex items-start justify-between gap-3">
+      <div class="song-widget-glass w-[248px] sm:w-[295px] pt-3 pb-3.5 px-4 flex flex-col items-center">
+        <div id="song-title-display" class="relative z-10 text-[13px] sm:text-[14px] font-medium text-[#1f1a14] tracking-tight mb-1.5 text-center truncate w-full">
+          {Song title}
+        </div>
+
+        <div class="relative z-10 w-full py-1.5 px-1 flex flex-col items-center">
+          <button
+            id="audio-toggle-btn"
+            type="button"
+            aria-label="Play or pause song"
+            class="group relative w-full flex items-center justify-center focus:outline-none cursor-pointer"
+          >
+            <svg class="w-full h-11 drop-shadow-[0_1px_1px_rgba(255,255,255,0.45)]" viewBox="0 0 220 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <g id="waveform-bars" stroke="#3f3326" stroke-opacity="0.78" stroke-width="2.3" stroke-linecap="round">
+                <line x1="16" y1="18" x2="16" y2="26" />
+                <line x1="22" y1="19" x2="22" y2="25" />
+                <line x1="28" y1="13" x2="28" y2="31" />
+                <line x1="34" y1="16" x2="34" y2="28" />
+                <line x1="40" y1="10" x2="40" y2="34" />
+                <line x1="46" y1="8" x2="46" y2="36" />
+                <line x1="52" y1="15" x2="52" y2="29" />
+                <line x1="58" y1="13" x2="58" y2="31" />
+                <line x1="64" y1="17" x2="64" y2="27" />
+                <line x1="70" y1="11" x2="70" y2="33" />
+                <line x1="76" y1="14" x2="76" y2="30" />
+                <line x1="82" y1="16" x2="82" y2="28" />
+                <line x1="138" y1="16" x2="138" y2="28" />
+                <line x1="144" y1="13" x2="144" y2="31" />
+                <line x1="150" y1="18" x2="150" y2="26" />
+                <line x1="156" y1="15" x2="156" y2="29" />
+                <line x1="162" y1="19" x2="162" y2="25" />
+                <line x1="168" y1="20" x2="168" y2="24" />
+                <line x1="174" y1="18" x2="174" y2="26" />
+                <line x1="180" y1="19" x2="180" y2="25" />
+                <line x1="186" y1="19" x2="186" y2="25" />
+                <line x1="192" y1="16" x2="192" y2="28" />
+                <line x1="198" y1="14" x2="198" y2="30" />
+                <line x1="204" y1="17" x2="204" y2="27" />
+              </g>
+            </svg>
+
+            <span class="absolute w-10 h-10 rounded-full bg-[#4a3c2c]/85 group-hover:bg-[#362b1f] group-active:scale-95 transition-all flex items-center justify-center shadow-md border border-white/45">
+              <svg id="icon-play" class="w-4 h-4 text-white translate-x-[1px]" viewBox="0 0 16 16" fill="currentColor">
+                <path d="M4 2.8a1 1 0 0 1 1.52-.85l8.2 5.2a1 1 0 0 1 0 1.7l-8.2 5.2A1 1 0 0 1 4 13.2V2.8z" />
+              </svg>
+              <svg id="icon-pause" class="w-4 h-4 text-white hidden" viewBox="0 0 16 16" fill="currentColor">
+                <rect x="3.5" y="2.5" width="3" height="11" rx="1" />
+                <rect x="9.5" y="2.5" width="3" height="11" rx="1" />
+              </svg>
+            </span>
+          </button>
+
+          <div class="w-full mt-1.5 px-1 flex items-center gap-2 text-[11px] font-medium tabular-nums text-[#2b1d0e]">
+            <span id="audio-time-current">0:00</span>
+            <div
+              id="audio-progress-track"
+              role="slider"
+              tabindex="0"
+              aria-label="Audio playback progress"
+              aria-valuemin="0"
+              aria-valuemax="204"
+              aria-valuenow="0"
+              class="relative flex-1 h-1.5 rounded-full bg-[#4a3c2c]/25 overflow-hidden cursor-pointer"
+            >
+              <div id="audio-progress-fill" class="h-full w-0 rounded-full bg-[#9a4e12] transition-[width] duration-150"></div>
+            </div>
+            <span id="audio-time-total">3:24</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button
+          id="toggle-autocycle-btn"
+          type="button"
+          aria-pressed="false"
+          class="px-3 py-1.5 rounded-full bg-[#fff69e]/90 hover:bg-[#fff69e] border-2 border-[#c27849] text-[#2b1d0e] text-xs font-semibold shadow-md flex items-center gap-1.5 cursor-pointer transition-transform active:scale-95"
+        >
+          <span id="autocycle-dot" class="w-2 h-2 rounded-full bg-[#9a5b21]/50"></span>
+          <span>Auto Cycle: Off</span>
+        </button>
+
+        <button
+          id="toggle-editor-btn"
+          type="button"
+          aria-label="Manage timeline slides"
+          class="px-3.5 py-1.5 rounded-full bg-[#fff69e]/90 hover:bg-[#fff69e] border-2 border-[#c27849] text-[#2b1d0e] text-xs font-semibold shadow-md flex items-center gap-1.5 cursor-pointer transition-transform active:scale-95"
+        >
+          <svg class="w-4 h-4 text-[#9a5b21]" viewBox="0 0 20 20" fill="currentColor">
+            <path d="M13.586 3.586a2 2 0 112.828 2.828l-.793.793-2.828-2.828.793-.793zM11.379 5.793L3 14.172V17h2.828l8.38-8.379-2.83-2.828z" />
+          </svg>
+          <span>Manage Slides</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- ============================================================================
+         CENTER INTERACTIVE TIMELINE & 3-SLOT CAROUSEL STAGE (.wrapper > .carousel)
+         ============================================================================ -->
+    <section class="wrapper relative w-full flex-1 flex flex-col justify-center items-center my-auto">
+      <div id="timeline-carousel" class="carousel relative w-full flex flex-col justify-center items-center">
+
+        <!-- TOP DATE PILL: Positioned Above the Center Image Holder -->
+        <div class="w-full flex justify-center mb-2.5 sm:mb-3">
+          <div id="date-pill" class="date-pill w-[195px] sm:w-[245px] h-[44px] sm:h-[50px] flex items-center justify-center px-4">
+            <span id="slot-center-date" class="text-[13.5px] sm:text-[15px] font-medium tracking-tight truncate">
+              {Date}
+            </span>
+          </div>
+        </div>
+
+        <!-- ROW 1: Three Image Placeholders Positioned at Far Left (14.5%), Center (50%), Far Right (85.5%) -->
+        <div class="relative w-full h-[132px] sm:h-[188px] mb-3 sm:mb-4">
+          <div id="slot-left-img-box" class="image-holder carousel__item-head carousel-slot-left bottom-0 w-[96px] h-[66px] sm:w-[132px] sm:h-[88px] cursor-pointer" title="Previous Slide">
+            <img id="slot-left-img" alt="Previous memory" class="w-full h-full object-cover" />
+          </div>
+
+          <div id="slot-center-img-box" class="image-holder carousel__item-head carousel-slot-center detail-trigger bottom-0 w-[210px] h-[132px] sm:w-[308px] sm:h-[188px]" role="button" tabindex="0" aria-label="Open details for the current slide">
+            <img id="slot-center-img" alt="Current memory" class="w-full h-full object-cover" />
+          </div>
+
+          <div id="slot-right-img-box" class="image-holder carousel__item-head carousel-slot-right bottom-0 w-[96px] h-[66px] sm:w-[132px] sm:h-[88px] cursor-pointer" title="Next Slide">
+            <img id="slot-right-img" alt="Next memory" class="w-full h-full object-cover" />
+          </div>
+        </div>
+
+        <!-- ROW 2: Wide Horizontal Dotted Timeline Track + Edge-Tucked Triangle Arrows -->
+        <div class="relative w-full h-14 flex items-center my-1">
+          <button id="btn-prev" type="button" aria-label="Previous slide" class="nav-arrow-btn absolute left-[0.5%] sm:left-[1.2%] p-1 z-20 flex-shrink-0">
+            <svg class="w-10 h-11 sm:w-12 sm:h-14" viewBox="0 0 56 64" fill="none">
+              <path
+                d="M46 7.5C49.3 5.5 53.5 7.9 53.5 11.8V52.2C53.5 56.1 49.3 58.5 46 56.5L10.5 36.3C7.2 34.4 7.2 29.6 10.5 27.7L46 7.5Z"
+                fill="#FFF6A3"
+                stroke="#B27034"
+                stroke-width="3.5"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </button>
+
+          <div id="timeline-track" class="relative w-full h-full flex items-center"></div>
+
+          <button id="btn-next" type="button" aria-label="Next slide" class="nav-arrow-btn absolute right-[0.5%] sm:right-[1.2%] p-1 z-20 flex-shrink-0">
+            <svg class="w-10 h-11 sm:w-12 sm:h-14" viewBox="0 0 56 64" fill="none">
+              <path
+                d="M10 7.5C6.7 5.5 2.5 7.9 2.5 11.8V52.2C2.5 56.1 6.7 58.5 10 56.5L45.5 36.3C48.8 34.4 48.8 29.6 45.5 27.7L10 7.5Z"
+                fill="#FFF6A3"
+                stroke="#B27034"
+                stroke-width="3.5"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </button>
+        </div>
+
+        <!-- ROW 3: Three Cream-Yellow Description Cards at Far Left (14.5%), Center (50%), Far Right (85.5%) -->
+        <div class="relative w-full h-[212px] sm:h-[268px] mt-3 sm:mt-4">
+          <div id="slot-left-card" class="carousel__item memory-card carousel-slot-left top-0 w-[98px] h-[126px] sm:w-[124px] sm:h-[156px] px-2 pt-3 pb-2 cursor-pointer" title="Previous Slide">
+            <div class="carousel__item-body flex flex-col items-center justify-start w-full">
+              <div id="slot-left-title" class="title text-[13px] sm:text-[14px] font-medium leading-tight mb-2 break-words w-full">
+                {Title}
+              </div>
+              <div id="slot-left-desc" class="text-[12px] sm:text-[13.5px] leading-snug break-words w-full">
+                {Description}
+              </div>
+            </div>
+          </div>
+
+          <div id="slot-center-card" class="carousel__item memory-card memory-card-center carousel-slot-center detail-trigger top-0 w-[198px] h-[212px] sm:w-[266px] sm:h-[268px] px-4 pt-9 pb-4" role="button" tabindex="0" aria-label="Open details for the current slide">
+            <div class="carousel__item-body flex flex-col items-center justify-start w-full">
+              <div id="slot-center-title" class="title text-[15.5px] sm:text-[17.5px] font-medium leading-tight mb-4 break-words w-full">
+                {Title}
+              </div>
+              <div id="slot-center-desc" class="text-[14px] sm:text-[16px] leading-relaxed break-words w-full">
+                {Description}
+              </div>
+            </div>
+          </div>
+
+          <div id="slot-right-card" class="carousel__item memory-card carousel-slot-right top-0 w-[98px] h-[126px] sm:w-[124px] sm:h-[156px] px-2 pt-3 pb-2 cursor-pointer" title="Next Slide">
+            <div class="carousel__item-body flex flex-col items-center justify-start w-full">
+              <div id="slot-right-title" class="title text-[13px] sm:text-[14px] font-medium leading-tight mb-2 break-words w-full">
+                {Title}
+              </div>
+              <div id="slot-right-desc" class="text-[12px] sm:text-[13.5px] leading-snug break-words w-full">
+                {Description}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="h-2 sm:h-3 w-full"></div>
+  </main>
+
+  <section id="slide-detail-overlay" class="slide-detail-overlay" hidden aria-hidden="true">
+    <article
+      class="slide-detail-panel"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="slide-detail-title"
+      tabindex="-1"
+    >
+      <section class="slide-detail-photo-column slide-detail-scroll" aria-labelledby="slide-detail-gallery-title">
+        <h2 id="slide-detail-gallery-title" class="mb-4 text-sm font-semibold uppercase tracking-wider text-white/75">Photos</h2>
+        <div id="slide-detail-gallery" class="slide-detail-gallery"></div>
+        <p id="slide-detail-gallery-empty" class="hidden mt-4 text-sm text-white/70">
+            Add more photo URLs for this slide in the slide manager.
+        </p>
+      </section>
+
+      <aside class="slide-detail-sidebar slide-detail-scroll">
+        <header class="sticky top-0 z-10 flex items-start justify-between gap-4 border-b border-[#c27849]/35 bg-[#fff8df]/95 px-5 py-4 backdrop-blur">
+          <div class="min-w-0">
+            <p id="slide-detail-date" class="mb-1 text-sm font-semibold text-[#8a5a25]"></p>
+            <h2 id="slide-detail-title" class="break-words text-xl font-bold sm:text-2xl"></h2>
+          </div>
+          <button
+            id="close-slide-detail"
+            type="button"
+            aria-label="Close slide details"
+            class="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full border-2 border-[#c27849] bg-[#fff69e] text-xl font-bold text-[#5b3515] hover:bg-[#ffed76]"
+          >
+            &times;
+          </button>
+        </header>
+
+        <div class="p-5 sm:p-6">
+          <section aria-labelledby="slide-detail-story-title">
+            <h3 id="slide-detail-story-title" class="mb-3 text-lg font-bold">Full detail</h3>
+          <p id="slide-detail-description" class="slide-detail-description leading-relaxed"></p>
+          </section>
+        </div>
+      </aside>
+    </article>
+  </section>
+
+  <div
+    id="database-status"
+    class="fixed bottom-4 left-1/2 z-50 hidden -translate-x-1/2 rounded-lg border-2 border-[#c27849] bg-[#fff69e] px-4 py-2 text-sm font-semibold text-[#2b1d0e] shadow-lg"
+    role="status"
+    aria-live="polite"
+  ></div>
+
+  <!-- ============================================================================
+       4. SLIDE-OUT VARIABLE EDITOR DRAWER
+       ============================================================================ -->
+  <aside
+    id="editor-drawer"
+    class="fixed top-0 right-0 z-50 h-full w-full max-w-md bg-[#fff8c9]/95 backdrop-blur-md border-l-4 border-[#c27849] shadow-2xl transform translate-x-full transition-transform duration-300 ease-out flex flex-col"
+    aria-hidden="true"
+  >
+    <div class="px-5 py-4 border-b-2 border-[#c27849]/40 flex items-center justify-between bg-[#fae988]/70">
+      <div>
+        <h2 class="text-base font-bold text-[#2b1d0e]">Customize Timeline Variables</h2>
+        <p class="text-xs text-[#6e4318]">Edit bracketed placeholders or add memory slides</p>
+      </div>
+      <button
+        id="close-editor-btn"
+        type="button"
+        aria-label="Close editor"
+        class="w-8 h-8 rounded-full bg-[#c27849] text-white hover:bg-[#9e5c32] flex items-center justify-center font-bold cursor-pointer"
+      >
+        &times;
+      </button>
+    </div>
+
+    <div class="p-5 overflow-y-auto drawer-scroll space-y-4 flex-1 text-sm text-[#2b1d0e]">
+      <div class="p-3.5 rounded-xl bg-white/65 border border-[#c27849]/45 space-y-2.5">
+        <div class="text-xs font-semibold uppercase tracking-wider text-[#9a5b21]">Top-Left Audio Widget</div>
+        <div>
+          <label class="block text-xs font-medium mb-1" for="input-song-title">Song Title Variable ({Song title})</label>
+          <input
+            id="input-song-title"
+            type="text"
+            class="w-full px-3 py-1.5 rounded-lg bg-white border border-[#c27849]/60 focus:outline-none focus:ring-2 focus:ring-[#c27849]"
+            placeholder="{Song title}"
+          />
+        </div>
+        <div>
+          <label class="block text-xs font-medium mb-1" for="input-song-url">Optional Audio URL (.mp3 / .ogg / .wav)</label>
+          <input
+            id="input-song-url"
+            type="url"
+            class="w-full px-3 py-1.5 rounded-lg bg-white border border-[#c27849]/60 focus:outline-none focus:ring-2 focus:ring-[#c27849]"
+            placeholder="Leave blank for built-in sunset chime + timer"
+          />
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between gap-2">
+        <span class="text-xs font-semibold uppercase tracking-wider text-[#9a5b21]">
+          Active Slide: <span id="editor-slide-badge">1 of 4</span>
+        </span>
+        <div class="flex items-center gap-1.5">
+          <button
+            id="editor-add-slide"
+            type="button"
+            class="px-2.5 py-1 rounded-lg bg-[#65a30d] hover:bg-[#4d7c0f] text-white text-xs font-semibold cursor-pointer"
+          >
+            + Add Slide
+          </button>
+          <button
+            id="editor-delete-slide"
+            type="button"
+            class="px-2.5 py-1 rounded-lg bg-[#dc2626] hover:bg-[#b91c1c] text-white text-xs font-semibold cursor-pointer"
+          >
+            Delete
+          </button>
+        </div>
+      </div>
+
+      <div class="p-3.5 rounded-xl bg-white/65 border border-[#c27849]/45 space-y-3">
+        <div>
+          <label class="block text-xs font-medium mb-1" for="input-slide-title">Title Variable ({Title})</label>
+          <input
+            id="input-slide-title"
+            type="text"
+            class="w-full px-3 py-1.5 rounded-lg bg-white border border-[#c27849]/60 focus:outline-none focus:ring-2 focus:ring-[#c27849]"
+            placeholder="{Title}"
+          />
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium mb-1" for="input-slide-desc">Description Variable ({Description})</label>
+          <textarea
+            id="input-slide-desc"
+            rows="3"
+            class="w-full px-3 py-1.5 rounded-lg bg-white border border-[#c27849]/60 focus:outline-none focus:ring-2 focus:ring-[#c27849]"
+            placeholder="{Description}"
+          ></textarea>
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium mb-1" for="input-slide-date">Date Variable ({Date})</label>
+          <input
+            id="input-slide-date"
+            type="text"
+            class="w-full px-3 py-1.5 rounded-lg bg-white border border-[#c27849]/60 focus:outline-none focus:ring-2 focus:ring-[#c27849]"
+            placeholder="{Date}"
+          />
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium mb-1" for="input-slide-img">Image URL (Optional — uses default landscape SVG if empty)</label>
+          <input
+            id="input-slide-img"
+            type="url"
+            class="w-full px-3 py-1.5 rounded-lg bg-white border border-[#c27849]/60 focus:outline-none focus:ring-2 focus:ring-[#c27849]"
+            placeholder="https://..."
+          />
+        </div>
+      </div>
+    </div>
+
+    <div class="px-5 py-3.5 border-t-2 border-[#c27849]/40 bg-[#fae988]/70 flex items-center justify-between gap-2">
+      <button
+        id="reset-defaults-btn"
+        type="button"
+        class="px-3 py-1.5 rounded-lg bg-white/80 hover:bg-white border border-[#c27849] text-xs font-semibold text-[#6e4318] cursor-pointer"
+      >
+        Reset Bracket Defaults
+      </button>
+      <button
+        id="done-editor-btn"
+        type="button"
+        class="px-4 py-1.5 rounded-lg bg-[#c27849] hover:bg-[#9e5c32] text-white text-xs font-semibold cursor-pointer"
+      >
+        Done
+      </button>
+    </div>
+  </aside>
+
+  <audio id="custom-audio-player" preload="metadata"></audio>
+
+  <!-- ============================================================================
+       5. JAVASCRIPT APPLICATION LOGIC
+       ============================================================================ -->
+  <script src="firebase-config.js"></script>
+  <script src="database.js"></script>
+  <script>
+    function createDefaultLandscapeDataUrl(accentHue = "#7cb518") {
+      const svg = `
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200">
+          <defs>
+            <linearGradient id="gSky" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#9bd6ff"/>
+              <stop offset="100%" stop-color="#e3f4ff"/>
+            </linearGradient>
+          </defs>
+          <rect width="320" height="200" fill="url(#gSky)"/>
+          <rect x="155" y="42" width="76" height="24" rx="12" fill="#ffffff"/>
+          <circle cx="176" cy="40" r="14" fill="#ffffff"/>
+          <circle cx="204" cy="38" r="17" fill="#ffffff"/>
+          <path d="M0 132 Q85 106 185 134 T320 124 L320 200 L0 200 Z" fill="#a7d449"/>
+          <path d="M0 148 Q110 124 215 150 T320 138 L320 200 L0 200 Z" fill="${accentHue}"/>
+        </svg>
+      `.trim();
+      return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`;
+    }
+
+    const DEFAULT_LANDSCAPE_IMG = createDefaultLandscapeDataUrl("#6ea814");
+
+    const defaultAppData = {
+      songTitle: "{Song title}",
+      songUrl: "",
+      slides: [
+        { id: "slide-1", title: "{Title}", description: "{Description}", fullDescription: "", galleryImages: [], date: "{Date}", image: "" },
+        { id: "slide-2", title: "{Title}", description: "{Description}", fullDescription: "", galleryImages: [], date: "{Date}", image: "" },
+        { id: "slide-3", title: "{Title}", description: "{Description}", fullDescription: "", galleryImages: [], date: "{Date}", image: "" },
+        { id: "slide-4", title: "{Title}", description: "{Description}", fullDescription: "", galleryImages: [], date: "{Date}", image: "" }
+      ]
+    };
+
+    const STORAGE_KEY = "golden_sunset_timeline_state_v3";
+
+    function loadSavedState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return JSON.parse(JSON.stringify(defaultAppData));
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed.slides) || parsed.slides.length === 0) {
+          return JSON.parse(JSON.stringify(defaultAppData));
+        }
+        return {
+          songTitle: typeof parsed.songTitle === "string" ? parsed.songTitle : "{Song title}",
+          songUrl: typeof parsed.songUrl === "string" ? parsed.songUrl : "",
+          slides: parsed.slides.map((s, idx) => ({
+            id: s.id || `slide-${idx + 1}`,
+            title: typeof s.title === "string" && s.title.trim() !== "" ? s.title : "{Title}",
+            description: typeof s.description === "string" && s.description.trim() !== "" ? s.description : "{Description}",
+            fullDescription: typeof s.fullDescription === "string" ? s.fullDescription : "",
+            galleryImages: Array.isArray(s.galleryImages)
+              ? s.galleryImages.filter((image) => typeof image === "string")
+              : [],
+            date: typeof s.date === "string" && s.date.trim() !== "" ? s.date : "{Date}",
+            image: typeof s.image === "string" ? s.image : ""
+          }))
+        };
+      } catch (err) {
+        return JSON.parse(JSON.stringify(defaultAppData));
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (err) {
+        // Ignore storage quota errors in restricted environments
+      }
+    }
+
+    function showDatabaseStatus(message, isError) {
+      const status = document.getElementById("database-status");
+      status.textContent = message;
+      status.classList.toggle("hidden", !message);
+      status.classList.toggle("text-rose-900", Boolean(isError));
+    }
+
+    async function loadDatabaseSlides() {
+      try {
+        const slides = await GoldenplaceDatabase.listSlides();
+        if (slides.length > 0) {
+          appState.slides = slides;
+          currentIndex = 0;
+          renderSlides();
+          showDatabaseStatus("", false);
+        } else {
+          showDatabaseStatus("No shared slides yet. Showing local saved data; add records in Goldenplace Slide Manager.", false);
+        }
+      } catch (error) {
+        console.error("Could not load timeline slides:", error);
+        showDatabaseStatus(`Could not load shared slides: ${error.message} Showing local saved data.`, true);
+      }
+    }
+
+    let appState = loadSavedState();
+    let currentIndex = 0;
+    let isAnimating = false;
+    let activeTrailParticles = [];
+    let trailLoopRunning = false;
+
+    function wrapIndex(idx) {
+      const len = appState.slides.length;
+      return ((idx % len) + len) % len;
+    }
+
+    function getSlideImageSrc(slide) {
+      if (slide && slide.image && slide.image.trim() !== "") {
+        return slide.image.trim();
+      }
+      return DEFAULT_LANDSCAPE_IMG;
+    }
+
+    let detailReturnFocusElement = null;
+
+    function openCurrentSlideDetails() {
+      if (isAnimating) return;
+      const slide = appState.slides[currentIndex];
+      if (!slide) return;
+
+      setAutoCycleState(false);
+      detailReturnFocusElement = document.activeElement;
+      document.getElementById("slide-detail-title").textContent = slide.title || "{Title}";
+      document.getElementById("slide-detail-date").textContent = slide.date || "{Date}";
+
+      const gallery = document.getElementById("slide-detail-gallery");
+      gallery.replaceChildren();
+      const thumbnail = (slide.image || "").trim();
+      const galleryImages = Array.isArray(slide.galleryImages)
+        ? slide.galleryImages.filter((image) =>
+          typeof image === "string" && image.trim() !== "" && image.trim() !== thumbnail
+        )
+        : [];
+      [getSlideImageSrc(slide), ...galleryImages].forEach((url, index) => {
+        const image = document.createElement("img");
+        image.src = url.trim();
+        image.alt = index === 0
+          ? `${slide.title || "Slide"} thumbnail`
+          : `${slide.title || "Slide"} photo ${index}`;
+        image.loading = index === 0 ? "eager" : "lazy";
+        image.onerror = () => { image.hidden = true; };
+        gallery.appendChild(image);
+      });
+      document.getElementById("slide-detail-gallery-empty").classList.toggle("hidden", galleryImages.length > 0);
+      document.getElementById("slide-detail-description").textContent =
+        slide.fullDescription || "No full detail description has been added yet.";
+
+      const overlay = document.getElementById("slide-detail-overlay");
+      overlay.hidden = false;
+      overlay.setAttribute("aria-hidden", "false");
+      document.getElementById("close-slide-detail").focus();
+    }
+
+    function closeCurrentSlideDetails() {
+      const overlay = document.getElementById("slide-detail-overlay");
+      if (overlay.hidden) return;
+      overlay.hidden = true;
+      overlay.setAttribute("aria-hidden", "true");
+      if (detailReturnFocusElement && detailReturnFocusElement.isConnected) {
+        detailReturnFocusElement.focus();
+      }
+    }
+
+    function buildTimelineTrack() {
+      const track = document.getElementById("timeline-track");
+      if (!track) return;
+      track.innerHTML = "";
+
+      const isMobile = window.innerWidth < 640;
+      const leftPct = isMobile ? 20 : 14.5;
+      const centerPct = 50;
+      const rightPct = isMobile ? 80 : 85.5;
+
+      const dotCount = isMobile ? 27 : 39;
+      for (let i = 0; i <= dotCount; i++) {
+        const pct = 5 + (i / dotCount) * 90;
+        const nearMilestone =
+          Math.abs(pct - leftPct) < 2.4 ||
+          Math.abs(pct - centerPct) < 2.6 ||
+          Math.abs(pct - rightPct) < 2.4;
+
+        if (!nearMilestone) {
+          const dot = document.createElement("span");
+          dot.className = "timeline-small-dot";
+          dot.style.position = "absolute";
+          dot.style.left = `${pct}%`;
+          const curveOffset = ((pct - 50) / 45) ** 2;
+          dot.style.top = `${18 + 14 * curveOffset}px`;
+          dot.style.transform = "translate(-50%, -50%)";
+          track.appendChild(dot);
+        }
+      }
+
+      const curveOffsetFor = (pct) => ((pct - 50) / 45) ** 2;
+      const leftNode = document.createElement("button");
+      leftNode.type = "button";
+      leftNode.id = "node-left";
+      leftNode.className = "timeline-milestone-node";
+      leftNode.style.position = "absolute";
+      leftNode.style.left = `${leftPct}%`;
+      leftNode.style.top = `${18 + 14 * curveOffsetFor(leftPct)}px`;
+      leftNode.style.transform = "translate(-50%, -50%)";
+      leftNode.title = "Previous milestone";
+      leftNode.setAttribute("aria-label", "Previous milestone");
+      leftNode.addEventListener("click", () => navigateTimeline(-1));
+
+      const centerNode = document.createElement("button");
+      centerNode.type = "button";
+      centerNode.id = "node-center";
+      centerNode.className = "timeline-milestone-node active-center";
+      centerNode.style.position = "absolute";
+      centerNode.style.left = `${centerPct}%`;
+      centerNode.style.top = `${18 + 14 * curveOffsetFor(centerPct)}px`;
+      centerNode.style.transform = "translate(-50%, -50%)";
+      centerNode.title = "Current milestone";
+      centerNode.setAttribute("aria-label", "Current milestone");
+
+      const rightNode = document.createElement("button");
+      rightNode.type = "button";
+      rightNode.id = "node-right";
+      rightNode.className = "timeline-milestone-node";
+      rightNode.style.position = "absolute";
+      rightNode.style.left = `${rightPct}%`;
+      rightNode.style.top = `${18 + 14 * curveOffsetFor(rightPct)}px`;
+      rightNode.style.transform = "translate(-50%, -50%)";
+      rightNode.title = "Next milestone";
+      rightNode.setAttribute("aria-label", "Next milestone");
+      rightNode.addEventListener("click", () => navigateTimeline(1));
+
+      track.appendChild(leftNode);
+      track.appendChild(centerNode);
+      track.appendChild(rightNode);
+      updateNavigationControls();
+    }
+
+    function setCarouselSlotRole(element, role) {
+      ["left", "center", "right"].forEach((slot) => {
+        element.classList.remove(`carousel-slot-${slot}`);
+      });
+      element.classList.add(`carousel-slot-${role}`);
+      element.classList.toggle("cursor-pointer", role !== "center");
+      element.title = role === "left" ? "Previous Slide" : role === "right" ? "Next Slide" : "";
+      if (element.classList.contains("memory-card")) {
+        element.classList.toggle("memory-card-center", role === "center");
+      }
+    }
+
+    function getCarouselSlot(role, selector) {
+      return document.querySelector(`${selector}.carousel-slot-${role}`);
+    }
+
+    function updateNavigationControls() {
+      const hasPrevious = currentIndex > 0;
+      const hasNext = currentIndex < appState.slides.length - 1;
+      const leftImage = getCarouselSlot("left", ".image-holder");
+      const leftCard = getCarouselSlot("left", ".memory-card");
+      const rightImage = getCarouselSlot("right", ".image-holder");
+      const rightCard = getCarouselSlot("right", ".memory-card");
+
+      leftImage.hidden = !hasPrevious;
+      leftCard.hidden = !hasPrevious;
+      rightImage.hidden = !hasNext;
+      rightCard.hidden = !hasNext;
+
+      document.getElementById("btn-prev").disabled = !hasPrevious;
+      document.getElementById("btn-next").disabled = !hasNext;
+
+      const previousNode = document.getElementById("node-left");
+      const nextNode = document.getElementById("node-right");
+      if (previousNode) previousNode.hidden = !hasPrevious;
+      if (nextNode) nextNode.hidden = !hasNext;
+    }
+
+    function renderCarouselSlot(role, slide, alt) {
+      const imageBox = getCarouselSlot(role, ".image-holder");
+      imageBox.hidden = false;
+      const image = imageBox.querySelector("img");
+      image.src = getSlideImageSrc(slide);
+      image.alt = alt;
+      image.onerror = () => { image.src = DEFAULT_LANDSCAPE_IMG; };
+
+      const card = getCarouselSlot(role, ".memory-card");
+      card.hidden = false;
+      card.querySelector(".title").textContent = slide.title || "{Title}";
+      card.querySelector(".carousel__item-body > div:nth-child(2)").textContent =
+        slide.description || "{Description}";
+      if (role === "center") {
+        const detailLabel = `Open details for ${slide.title || "the current slide"}`;
+        imageBox.setAttribute("aria-label", detailLabel);
+        imageBox.title = detailLabel;
+        card.setAttribute("aria-label", detailLabel);
+        card.title = detailLabel;
+      }
+    }
+
+    function renderSlides() {
+      const total = appState.slides.length;
+      const currIdx = Math.min(Math.max(currentIndex, 0), total - 1);
+      const prevIdx = Math.max(currIdx - 1, 0);
+      const nextIdx = Math.min(currIdx + 1, total - 1);
+      currentIndex = currIdx;
+
+      const prevSlide = appState.slides[prevIdx];
+      const currSlide = appState.slides[currIdx];
+      const nextSlide = appState.slides[nextIdx];
+
+      document.getElementById("song-title-display").textContent =
+        appState.songTitle && appState.songTitle.trim() !== "" ? appState.songTitle : "{Song title}";
+
+      [
+        { role: "left", slide: prevSlide, alt: "Previous memory" },
+        { role: "center", slide: currSlide, alt: "Current memory" },
+        { role: "right", slide: nextSlide, alt: "Next memory" }
+      ].forEach(({ role, slide, alt }) => {
+        renderCarouselSlot(role, slide, alt);
+      });
+
+      document.getElementById("slot-center-date").textContent = currSlide.date || "{Date}";
+
+      updateNavigationControls();
+      syncEditorInputs(currIdx, total);
+      requestAnimationFrame(positionPlaneAtLanding);
+    }
+
+    function getCenterLandingPoint() {
+      const centerCard = getCarouselSlot("center", ".memory-card");
+      const centerTitle = centerCard && centerCard.querySelector(".title");
+
+      if (centerTitle && centerCard) {
+        const titleRect = centerTitle.getBoundingClientRect();
+        const cardRect = centerCard.getBoundingClientRect();
+        const desiredY = titleRect.top - 46;
+        const minInsideBorderY = cardRect.top - 4;
+        return {
+          x: titleRect.left + titleRect.width * 0.5,
+          y: Math.max(minInsideBorderY, desiredY)
+        };
+      }
+
+      if (centerCard) {
+        const cardRect = centerCard.getBoundingClientRect();
+        return {
+          x: cardRect.left + cardRect.width * 0.5,
+          y: cardRect.top - 4
+        };
+      }
+
+      return { x: window.innerWidth * 0.5, y: window.innerHeight * 0.62 };
+    }
+
+    function positionPlaneAtLanding() {
+      const plane = document.getElementById("paper-plane-actor");
+      if (!plane) return;
+      const landing = getCenterLandingPoint();
+      plane.style.left = `${landing.x}px`;
+      plane.style.top = `${landing.y}px`;
+      plane.style.transform = "";
+      plane.classList.add("plane-landed");
+    }
+
+    function resizeTrailCanvas() {
+      const canvas = document.getElementById("flight-trail-canvas");
+      if (!canvas) return;
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.floor(window.innerWidth * dpr);
+      canvas.height = Math.floor(window.innerHeight * dpr);
+      canvas.style.width = `${window.innerWidth}px`;
+      canvas.style.height = `${window.innerHeight}px`;
+      const ctx = canvas.getContext("2d");
+      if (ctx) {
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+    }
+
+    function runTrailParticleLoop() {
+      if (trailLoopRunning) return;
+      trailLoopRunning = true;
+      const canvas = document.getElementById("flight-trail-canvas");
+      const ctx = canvas ? canvas.getContext("2d") : null;
+
+      function step() {
+        if (!ctx || !canvas) {
+          trailLoopRunning = false;
+          return;
+        }
+        ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+        for (let i = activeTrailParticles.length - 1; i >= 0; i--) {
+          const p = activeTrailParticles[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          p.alpha -= 0.026;
+          p.radius *= 0.96;
+
+          if (p.alpha <= 0.01 || p.radius <= 0.4) {
+            activeTrailParticles.splice(i, 1);
+            continue;
+          }
+
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, p.alpha);
+          ctx.fillStyle = p.color;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        if (activeTrailParticles.length > 0) {
+          requestAnimationFrame(step);
+        } else {
+          trailLoopRunning = false;
+        }
+      }
+
+      requestAnimationFrame(step);
+    }
+
+    function spawnTrailDot(x, y, idx) {
+      activeTrailParticles.push({
+        x,
+        y,
+        vx: (Math.random() - 0.5) * 0.9,
+        vy: 0.4 + Math.random() * 0.7,
+        radius: idx % 2 === 0 ? 4.2 : 2.8,
+        alpha: 0.78,
+        color: idx % 3 === 0 ? "#fffbe6" : "#ffd166"
+      });
+      runTrailParticleLoop();
+    }
+
+    function animatePaperPlaneFlight(direction) {
+      const plane = document.getElementById("paper-plane-actor");
+      if (!plane) return;
+
+      const endPt = getCenterLandingPoint();
+      const planeRect = plane.getBoundingClientRect();
+      const startX = planeRect.left + planeRect.width * 0.5;
+      const startY = planeRect.top + planeRect.height * 0.5;
+      const horizontalSweep = direction > 0 ? -64 : 64;
+      const verticalSweep = direction > 0 ? -56 : 56;
+
+      plane.classList.remove("plane-landed");
+      plane.style.left = `${startX}px`;
+      plane.style.top = `${startY}px`;
+      plane.style.transform = "translate(-50%, -50%) rotate(-8deg)";
+      const durationMs = 800;
+      const startTime = performance.now();
+      let particleCounter = 0;
+
+      function frame(now) {
+        const elapsed = now - startTime;
+        const rawT = Math.min(1, Math.max(0, elapsed / durationMs));
+        const easedT = rawT * rawT * (3 - 2 * rawT);
+
+        const x = startX + (endPt.x - startX) * easedT + horizontalSweep * Math.sin(Math.PI * easedT);
+        const y = startY + (endPt.y - startY) * easedT + verticalSweep * Math.sin(3 * Math.PI * easedT);
+        const angleDeg = -8 + 4 * Math.sin(Math.PI * easedT);
+        const scale = 1 + 0.04 * Math.sin(Math.PI * easedT);
+
+        plane.style.left = `${x}px`;
+        plane.style.top = `${y}px`;
+        plane.style.transform = `translate(-50%, -50%) rotate(${angleDeg.toFixed(1)}deg) scale(${scale.toFixed(3)})`;
+
+        if (rawT < 0.92 && particleCounter % 2 === 0) {
+          spawnTrailDot(x, y, particleCounter);
+        }
+        particleCounter++;
+
+        if (rawT < 1) {
+          requestAnimationFrame(frame);
+        } else {
+          positionPlaneAtLanding();
+        }
+      }
+
+      requestAnimationFrame(frame);
+    }
+
+    let isAutoCycling = false;
+    let autoCycleTimer = null;
+    const AUTO_STEP_MS = 3000;
+
+    function setAutoCycleState(enabled) {
+      if (enabled && currentIndex >= appState.slides.length - 1) {
+        enabled = false;
+      }
+      isAutoCycling = enabled;
+      const btn = document.getElementById("toggle-autocycle-btn");
+      const dot = document.getElementById("autocycle-dot");
+
+      if (btn) {
+        btn.setAttribute("aria-pressed", String(enabled));
+        btn.querySelector("span:last-child").textContent = enabled ? "Auto Cycle: On" : "Auto Cycle: Off";
+      }
+      if (dot) {
+        dot.classList.toggle("bg-[#9a4e12]", enabled);
+        dot.classList.toggle("bg-[#9a5b21]/50", !enabled);
+      }
+
+      if (autoCycleTimer) {
+        clearInterval(autoCycleTimer);
+        autoCycleTimer = null;
+      }
+      if (enabled) {
+        autoCycleTimer = setInterval(() => {
+          navigateTimeline(1);
+        }, AUTO_STEP_MS);
+      }
+    }
+
+    function navigateTimeline(direction) {
+      const targetIndex = currentIndex + direction;
+      if (isAnimating || targetIndex < 0 || targetIndex >= appState.slides.length) return;
+      isAnimating = true;
+
+      const slotElements = {
+        left: [
+          getCarouselSlot("left", ".image-holder"),
+          getCarouselSlot("left", ".memory-card")
+        ],
+        center: [
+          getCarouselSlot("center", ".image-holder"),
+          getCarouselSlot("center", ".memory-card")
+        ],
+        right: [
+          getCarouselSlot("right", ".image-holder"),
+          getCarouselSlot("right", ".memory-card")
+        ]
+      };
+      const exitingRole = direction > 0 ? "left" : "right";
+      const resetRole = direction > 0 ? "right" : "left";
+      const exitClass = direction > 0 ? "carousel-slot-exit-left" : "carousel-slot-exit-right";
+      const enterClass = direction > 0 ? "carousel-slot-enter-right" : "carousel-slot-enter-left";
+      const roleMoves = direction > 0
+        ? { center: "left", right: "center" }
+        : { center: "right", left: "center" };
+
+      animatePaperPlaneFlight(direction);
+
+      const centerNode = document.getElementById("node-center");
+      if (centerNode) {
+        centerNode.style.transform = "translate(-50%, -50%) scale(1.28)";
+        setTimeout(() => {
+          centerNode.style.transform = "translate(-50%, -50%)";
+        }, 520);
+      }
+
+      slotElements[exitingRole].forEach((el) => el.classList.add(exitClass));
+      Object.entries(roleMoves).forEach(([fromRole, toRole]) => {
+        slotElements[fromRole].forEach((el) => setCarouselSlotRole(el, toRole));
+      });
+      document.getElementById("date-pill").style.opacity = "0.35";
+
+      setTimeout(() => {
+        const incomingIndex = currentIndex + direction * 2;
+        const hasIncomingSlide = incomingIndex >= 0 && incomingIndex < appState.slides.length;
+        slotElements[exitingRole].forEach((el) => {
+          el.classList.add("carousel-slot-reset");
+          el.classList.remove(exitClass);
+          setCarouselSlotRole(el, resetRole);
+          el.hidden = !hasIncomingSlide;
+          if (hasIncomingSlide) {
+            el.classList.add(enterClass);
+            el.style.opacity = "0";
+          }
+        });
+
+        if (hasIncomingSlide) {
+          renderCarouselSlot(
+            resetRole,
+            appState.slides[incomingIndex],
+            resetRole === "left" ? "Previous memory" : "Next memory"
+          );
+        }
+        const incomingCurrentSlide = appState.slides[targetIndex];
+        document.getElementById("slot-center-date").textContent =
+          incomingCurrentSlide.date || "{Date}";
+        document.getElementById("date-pill").style.opacity = "1";
+        slotElements[exitingRole].forEach((el) => {
+          if (hasIncomingSlide) void el.offsetWidth;
+        });
+
+        requestAnimationFrame(() => {
+          slotElements[exitingRole].forEach((el) => {
+            el.classList.remove("carousel-slot-reset");
+            if (hasIncomingSlide) {
+              el.classList.remove(enterClass);
+              el.style.opacity = "";
+            }
+          });
+        });
+      }, 360);
+
+      setTimeout(() => {
+        currentIndex = targetIndex;
+        renderSlides();
+        if (isAutoCycling && currentIndex === appState.slides.length - 1) {
+          setAutoCycleState(false);
+        }
+      }, 1180);
+
+      setTimeout(() => {
+        isAnimating = false;
+      }, 1220);
+    }
+
+    let isPlayingAudio = false;
+    let audioCtx = null;
+    let chimeInterval = null;
+    let waveAnimInterval = null;
+    let timerTickInterval = null;
+    let simulatedElapsedSec = 0;
+    const DEFAULT_PLACEHOLDER_DURATION_SEC = 204;
+
+    function formatTimeMMSS(totalSeconds) {
+      const safeSec = Math.max(0, Math.floor(totalSeconds || 0));
+      const mins = Math.floor(safeSec / 60);
+      const secs = safeSec % 60;
+      return `${mins}:${secs < 10 ? "0" : ""}${secs}`;
+    }
+
+    function updateAudioTimerUI() {
+      const customPlayer = document.getElementById("custom-audio-player");
+      const currentEl = document.getElementById("audio-time-current");
+      const totalEl = document.getElementById("audio-time-total");
+      const fillEl = document.getElementById("audio-progress-fill");
+      const trackEl = document.getElementById("audio-progress-track");
+
+      const hasRealAudio =
+        appState.songUrl &&
+        appState.songUrl.trim() !== "" &&
+        Number.isFinite(customPlayer.duration) &&
+        customPlayer.duration > 0;
+
+      const currentSec = hasRealAudio ? customPlayer.currentTime : simulatedElapsedSec;
+      const totalSec = hasRealAudio ? customPlayer.duration : DEFAULT_PLACEHOLDER_DURATION_SEC;
+      const pct = totalSec > 0 ? Math.min(100, Math.max(0, (currentSec / totalSec) * 100)) : 0;
+
+      currentEl.textContent = formatTimeMMSS(currentSec);
+      totalEl.textContent = formatTimeMMSS(totalSec);
+      fillEl.style.width = `${pct.toFixed(2)}%`;
+      if (trackEl) {
+        trackEl.setAttribute("aria-valuemax", Math.floor(totalSec));
+        trackEl.setAttribute("aria-valuenow", Math.floor(currentSec));
+      }
+    }
+
+    function playAmbientSunsetNote(stepIndex) {
+      try {
+        if (!audioCtx) {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          audioCtx = new AudioContextClass();
+        }
+        if (audioCtx.state === "suspended") {
+          audioCtx.resume();
+        }
+
+        const notes = [349.23, 440.0, 523.25, 659.25, 587.33, 523.25, 440.0, 392.0];
+        const freq = notes[stepIndex % notes.length];
+
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+
+        gain.gain.setValueAtTime(0.0001, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.06, audioCtx.currentTime + 0.08);
+        gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 1.35);
+
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 1.4);
+      } catch (err) {
+        // Ignore Web Audio restrictions if blocked
+      }
+    }
+
+    function setWaveformPlayingVisual(playing) {
+      const iconPlay = document.getElementById("icon-play");
+      const iconPause = document.getElementById("icon-pause");
+      const bars = document.querySelectorAll("#waveform-bars line");
+
+      if (playing) {
+        iconPlay.classList.add("hidden");
+        iconPause.classList.remove("hidden");
+        bars.forEach((b) => {
+          b.setAttribute("stroke", "#9a4e12");
+          b.setAttribute("stroke-opacity", "0.95");
+        });
+
+        waveAnimInterval = setInterval(() => {
+          bars.forEach((bar) => {
+            const halfH = 3 + Math.random() * 13;
+            bar.setAttribute("y1", (22 - halfH).toFixed(1));
+            bar.setAttribute("y2", (22 + halfH).toFixed(1));
+          });
+        }, 180);
+
+        timerTickInterval = setInterval(() => {
+          const customPlayer = document.getElementById("custom-audio-player");
+          const usingRealAudio =
+            appState.songUrl &&
+            appState.songUrl.trim() !== "" &&
+            !customPlayer.paused &&
+            Number.isFinite(customPlayer.duration);
+
+          if (!usingRealAudio) {
+            simulatedElapsedSec += 0.25;
+            if (simulatedElapsedSec >= DEFAULT_PLACEHOLDER_DURATION_SEC) {
+              simulatedElapsedSec = 0;
+              isPlayingAudio = false;
+              if (chimeInterval) {
+                clearInterval(chimeInterval);
+                chimeInterval = null;
+              }
+              setWaveformPlayingVisual(false);
+            }
+          }
+          updateAudioTimerUI();
+        }, 250);
+      } else {
+        iconPlay.classList.remove("hidden");
+        iconPause.classList.add("hidden");
+        bars.forEach((b) => {
+          b.setAttribute("stroke", "#3f3326");
+          b.setAttribute("stroke-opacity", "0.78");
+        });
+        if (waveAnimInterval) {
+          clearInterval(waveAnimInterval);
+          waveAnimInterval = null;
+        }
+        if (timerTickInterval) {
+          clearInterval(timerTickInterval);
+          timerTickInterval = null;
+        }
+      }
+    }
+
+    function toggleAudioPlayback() {
+      const customPlayer = document.getElementById("custom-audio-player");
+
+      if (isPlayingAudio) {
+        isPlayingAudio = false;
+        customPlayer.pause();
+        if (chimeInterval) {
+          clearInterval(chimeInterval);
+          chimeInterval = null;
+        }
+        setWaveformPlayingVisual(false);
+        return;
+      }
+
+      isPlayingAudio = true;
+      setWaveformPlayingVisual(true);
+
+      if (appState.songUrl && appState.songUrl.trim() !== "") {
+        if (customPlayer.src !== appState.songUrl.trim()) {
+          customPlayer.src = appState.songUrl.trim();
+        }
+        customPlayer.play().catch(() => {
+          let step = 0;
+          playAmbientSunsetNote(step++);
+          chimeInterval = setInterval(() => playAmbientSunsetNote(step++), 950);
+        });
+      } else {
+        let step = 0;
+        playAmbientSunsetNote(step++);
+        chimeInterval = setInterval(() => playAmbientSunsetNote(step++), 950);
+      }
+    }
+
+    function syncEditorInputs(currIdx, total) {
+      const slide = appState.slides[currIdx];
+      document.getElementById("editor-slide-badge").textContent = `${currIdx + 1} of ${total}`;
+      document.getElementById("input-song-title").value = appState.songTitle;
+      document.getElementById("input-song-url").value = appState.songUrl || "";
+      document.getElementById("input-slide-title").value = slide.title;
+      document.getElementById("input-slide-desc").value = slide.description;
+      document.getElementById("input-slide-date").value = slide.date;
+      document.getElementById("input-slide-img").value = slide.image || "";
+    }
+
+    function openEditorDrawer() {
+      const drawer = document.getElementById("editor-drawer");
+      drawer.classList.remove("translate-x-full");
+      drawer.setAttribute("aria-hidden", "false");
+      renderSlides();
+    }
+
+    function closeEditorDrawer() {
+      const drawer = document.getElementById("editor-drawer");
+      drawer.classList.add("translate-x-full");
+      drawer.setAttribute("aria-hidden", "true");
+    }
+
+    function setupEventListeners() {
+      document.getElementById("btn-prev").addEventListener("click", () => navigateTimeline(-1));
+      document.getElementById("btn-next").addEventListener("click", () => navigateTimeline(1));
+
+      [
+        "slot-left-img-box",
+        "slot-center-img-box",
+        "slot-right-img-box",
+        "slot-left-card",
+        "slot-center-card",
+        "slot-right-card"
+      ].forEach((id) => {
+        const element = document.getElementById(id);
+        element.addEventListener("click", () => {
+          if (element.classList.contains("carousel-slot-left")) navigateTimeline(-1);
+          if (element.classList.contains("carousel-slot-right")) navigateTimeline(1);
+        });
+      });
+
+      ["slot-center-img-box", "slot-center-card"].forEach((id) => {
+        const trigger = document.getElementById(id);
+        trigger.addEventListener("click", openCurrentSlideDetails);
+        trigger.addEventListener("keydown", (event) => {
+          if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            openCurrentSlideDetails();
+          }
+        });
+      });
+
+      document.getElementById("paper-plane-actor").addEventListener("click", openCurrentSlideDetails);
+      document.getElementById("close-slide-detail").addEventListener("click", closeCurrentSlideDetails);
+      const detailOverlay = document.getElementById("slide-detail-overlay");
+      detailOverlay.addEventListener("click", (event) => {
+        if (event.target === event.currentTarget) closeCurrentSlideDetails();
+      });
+      detailOverlay.addEventListener("keydown", (event) => {
+        if (event.key !== "Tab") return;
+        const focusableElements = detailOverlay.querySelectorAll(
+          'a[href], button:not([disabled]), input:not([disabled]), textarea:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])'
+        );
+        if (focusableElements.length === 0) return;
+        const firstElement = focusableElements[0];
+        const lastElement = focusableElements[focusableElements.length - 1];
+        if (event.shiftKey && document.activeElement === firstElement) {
+          event.preventDefault();
+          lastElement.focus();
+        } else if (!event.shiftKey && document.activeElement === lastElement) {
+          event.preventDefault();
+          firstElement.focus();
+        }
+      });
+
+      window.addEventListener("keydown", (e) => {
+        if (!document.getElementById("slide-detail-overlay").hidden) {
+          if (e.key === "Escape") closeCurrentSlideDetails();
+          return;
+        }
+        const tag = e.target && e.target.tagName ? e.target.tagName.toLowerCase() : "";
+        if (tag === "input" || tag === "textarea") return;
+        if (e.key === "ArrowLeft") {
+          e.preventDefault();
+          navigateTimeline(-1);
+        } else if (e.key === "ArrowRight") {
+          e.preventDefault();
+          navigateTimeline(1);
+        }
+      });
+
+      const customPlayer = document.getElementById("custom-audio-player");
+      document.getElementById("audio-toggle-btn").addEventListener("click", toggleAudioPlayback);
+      customPlayer.addEventListener("loadedmetadata", updateAudioTimerUI);
+      customPlayer.addEventListener("timeupdate", updateAudioTimerUI);
+      customPlayer.addEventListener("ended", () => {
+        isPlayingAudio = false;
+        simulatedElapsedSec = 0;
+        setWaveformPlayingVisual(false);
+        updateAudioTimerUI();
+      });
+
+      document.getElementById("audio-progress-track").addEventListener("click", (e) => {
+        const rect = e.currentTarget.getBoundingClientRect();
+        const ratio = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
+        const hasRealAudio =
+          appState.songUrl &&
+          appState.songUrl.trim() !== "" &&
+          Number.isFinite(customPlayer.duration) &&
+          customPlayer.duration > 0;
+
+        if (hasRealAudio) {
+          customPlayer.currentTime = ratio * customPlayer.duration;
+        } else {
+          simulatedElapsedSec = ratio * DEFAULT_PLACEHOLDER_DURATION_SEC;
+        }
+        updateAudioTimerUI();
+      });
+
+      let touchStartX = 0;
+      let touchStartY = 0;
+      const stage = document.getElementById("app-stage");
+
+      stage.addEventListener(
+        "touchstart",
+        (e) => {
+          if (e.touches.length === 1) {
+            touchStartX = e.touches[0].clientX;
+            touchStartY = e.touches[0].clientY;
+          }
+        },
+        { passive: true }
+      );
+
+      stage.addEventListener(
+        "touchend",
+        (e) => {
+          if (e.changedTouches.length === 1) {
+            const dx = e.changedTouches[0].clientX - touchStartX;
+            const dy = e.changedTouches[0].clientY - touchStartY;
+            if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)) {
+              navigateTimeline(dx < 0 ? 1 : -1);
+            }
+          }
+        },
+        { passive: true }
+      );
+
+      const autoCycleBtn = document.getElementById("toggle-autocycle-btn");
+      if (autoCycleBtn) {
+        autoCycleBtn.addEventListener("click", () => {
+          setAutoCycleState(!isAutoCycling);
+        });
+      }
+      const editorToggleBtn = document.getElementById("toggle-editor-btn");
+      if (editorToggleBtn) {
+        editorToggleBtn.addEventListener("click", () => {
+          window.location.href = "goldenplace.html";
+        });
+      }
+      const closeEditorBtn = document.getElementById("close-editor-btn");
+      if (closeEditorBtn) {
+        closeEditorBtn.addEventListener("click", closeEditorDrawer);
+      }
+      const doneEditorBtn = document.getElementById("done-editor-btn");
+      if (doneEditorBtn) {
+        doneEditorBtn.addEventListener("click", closeEditorDrawer);
+      }
+
+      document.getElementById("input-song-title").addEventListener("input", (e) => {
+        appState.songTitle = e.target.value;
+        saveState();
+        renderSlides();
+      });
+
+      document.getElementById("input-song-url").addEventListener("input", (e) => {
+        appState.songUrl = e.target.value;
+        saveState();
+      });
+
+      document.getElementById("input-slide-title").addEventListener("input", (e) => {
+        appState.slides[currentIndex].title = e.target.value;
+        saveState();
+        renderSlides();
+      });
+
+      document.getElementById("input-slide-desc").addEventListener("input", (e) => {
+        appState.slides[currentIndex].description = e.target.value;
+        saveState();
+        renderSlides();
+      });
+
+      document.getElementById("input-slide-date").addEventListener("input", (e) => {
+        appState.slides[currentIndex].date = e.target.value;
+        saveState();
+        renderSlides();
+      });
+
+      document.getElementById("input-slide-img").addEventListener("input", (e) => {
+        appState.slides[currentIndex].image = e.target.value;
+        saveState();
+        renderSlides();
+      });
+
+      document.getElementById("editor-add-slide").addEventListener("click", () => {
+        appState.slides.splice(currentIndex + 1, 0, {
+          id: `slide-${Date.now()}`,
+          title: "{Title}",
+          description: "{Description}",
+          date: "{Date}",
+          image: ""
+        });
+        currentIndex = wrapIndex(currentIndex + 1);
+        saveState();
+        renderSlides();
+      });
+
+      document.getElementById("editor-delete-slide").addEventListener("click", () => {
+        if (appState.slides.length <= 1) return;
+        appState.slides.splice(currentIndex, 1);
+        currentIndex = wrapIndex(currentIndex);
+        saveState();
+        renderSlides();
+      });
+
+      document.getElementById("reset-defaults-btn").addEventListener("click", () => {
+        appState = JSON.parse(JSON.stringify(defaultAppData));
+        currentIndex = 0;
+        saveState();
+        renderSlides();
+      });
+
+      window.addEventListener("resize", () => {
+        resizeTrailCanvas();
+        buildTimelineTrack();
+        positionPlaneAtLanding();
+      });
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      resizeTrailCanvas();
+      buildTimelineTrack();
+      renderSlides();
+      updateAudioTimerUI();
+      setupEventListeners();
+      loadDatabaseSlides();
+      requestAnimationFrame(positionPlaneAtLanding);
+    });
+  </script>
+</body>
+</html>
