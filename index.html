@@ -38,8 +38,13 @@
       border: 0;
       display: grid;
       place-items: center;
+      transition: opacity 1000ms ease;
       color: #2b1d0e;
       background: url("images/sunset.jpg") center / cover no-repeat;
+    }
+
+    .welcome-lobby.is-closing {
+      opacity: 0;
     }
 
     .welcome-lobby:not([open]) {
@@ -135,6 +140,21 @@
       height: 100dvh;
       min-height: 0;
       overflow: hidden;
+      opacity: 0;
+      transform: translateY(-150px);
+      transition: opacity 1000ms ease, transform 1000ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    body.timeline-entered #app-stage {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .welcome-lobby,
+      #app-stage {
+        transition: none;
+      }
     }
 
     /* Animated Sunset Clouds & Floating Light Motes */
@@ -699,6 +719,36 @@
       animation: planeIdleBob 10s ease-in-out infinite;
     }
 
+    @keyframes coupleRunAcross {
+      from { transform: translateX(-8.205%); }
+      to { transform: translateX(calc(100vw - 90.256%)); }
+    }
+
+    #couple-animation-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 5;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    #couple-animation-image {
+      position: absolute;
+      left: 0;
+      bottom: calc(10% - min(20px, 4.62vw));
+      display: block;
+      width: min(390px, 90vw);
+      height: auto;
+      opacity: 0;
+      visibility: hidden;
+    }
+
+    #couple-animation-image.couple-running {
+      opacity: 1;
+      visibility: visible;
+      animation: coupleRunAcross 6.722s linear forwards;
+    }
+
     /* Custom Scrollbar for Edit Drawer */
     .drawer-scroll::-webkit-scrollbar {
       width: 6px;
@@ -746,6 +796,10 @@
     <span class="light-mote absolute top-[48%] left-[28%] w-1.5 h-1.5 rounded-full bg-[#ffffff] shadow-[0_0_8px_#fff9c4]" style="animation-delay: 2.1s;"></span>
     <span class="light-mote absolute top-[52%] left-[74%] w-2 h-2 rounded-full bg-[#fff9c4] shadow-[0_0_9px_#fff59d]" style="animation-delay: 3.0s;"></span>
     <span class="light-mote absolute top-[28%] left-[82%] w-1.5 h-1.5 rounded-full bg-[#ffffff] shadow-[0_0_8px_#fff59d]" style="animation-delay: 0.7s;"></span>
+  </div>
+
+  <div id="couple-animation-layer" aria-hidden="true">
+    <img id="couple-animation-image" alt="" />
   </div>
 
   <!-- ============================================================================
@@ -1455,9 +1509,15 @@
     let centerDescriptionElement = null;
     let centerDescriptionSlideId = null;
     let centerDescriptionText = "";
+    let hasEnteredTimeline = false;
 
     function renderCenterDescription(descriptionElement, slide) {
       const description = slide.description || "{Description}";
+      if (!hasEnteredTimeline) {
+        descriptionElement.classList.remove("typewriter-cursor");
+        descriptionElement.textContent = "";
+        return;
+      }
       if (descriptionElement === centerDescriptionElement && slide.id === centerDescriptionSlideId) {
         if (description === centerDescriptionText) return;
         if (centerDescriptionTimer !== null) clearInterval(centerDescriptionTimer);
@@ -2117,13 +2177,67 @@
       });
 
       const customPlayer = document.getElementById("custom-audio-player");
+      const coupleImage = document.getElementById("couple-animation-image");
+      const couplePassDurationMs = 6722;
+      const couplePassGapMs = 650;
+      const coupleCycleDurationMs = 15000;
+      let coupleAnimationPasses = 0;
+      let coupleCycleStartedAt = 0;
+      function startCoupleAnimationPass() {
+        coupleImage.classList.remove("couple-running");
+        if (coupleAnimationPasses === 0) {
+          coupleCycleStartedAt = performance.now();
+        }
+        coupleImage.onload = () => {
+          coupleImage.classList.add("couple-running");
+          window.setTimeout(() => {
+            coupleAnimationPasses += 1;
+            if (coupleAnimationPasses < 2) {
+              coupleImage.classList.remove("couple-running");
+              window.setTimeout(startCoupleAnimationPass, couplePassGapMs);
+            } else {
+              coupleImage.classList.remove("couple-running");
+              coupleImage.removeAttribute("src");
+              coupleAnimationPasses = 0;
+              const nextCycleDelay = Math.max(
+                0,
+                coupleCycleStartedAt + coupleCycleDurationMs - performance.now()
+              );
+              window.setTimeout(startCoupleAnimationPass, nextCycleDelay);
+            }
+          }, couplePassDurationMs);
+        };
+        coupleImage.onerror = () => {
+          coupleImage.classList.remove("couple-running");
+          console.error("Could not load the couple animation image.");
+        };
+        coupleImage.src = `Golden Field Couple Dance-horizon.webp?pass=${coupleAnimationPasses + 1}`;
+      }
+
       const welcomeLobby = document.getElementById("welcome-lobby");
       welcomeLobby.showModal();
       welcomeLobby.addEventListener("cancel", (event) => {
         event.preventDefault();
       });
-      document.getElementById("welcome-play-button").addEventListener("click", () => {
-        welcomeLobby.close();
+      const welcomePlayButton = document.getElementById("welcome-play-button");
+      welcomePlayButton.addEventListener("click", () => {
+        welcomePlayButton.disabled = true;
+        const revealDurationMs = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 1000;
+        document.body.classList.add("timeline-entered");
+        welcomeLobby.classList.add("is-closing");
+        window.setTimeout(() => welcomeLobby.close(), revealDurationMs);
+        window.setTimeout(positionPlaneAtLanding, revealDurationMs);
+        coupleAnimationPasses = 0;
+        window.setTimeout(startCoupleAnimationPass, revealDurationMs);
+        hasEnteredTimeline = true;
+        const firstSlide = appState.slides[currentIndex];
+        const centerCard = getCarouselSlot("center", ".memory-card");
+        if (firstSlide && centerCard) {
+          renderCenterDescription(
+            centerCard.querySelector(".carousel__item-body > div:nth-child(2)"),
+            firstSlide
+          );
+        }
         void toggleAudioPlayback();
       });
       document.getElementById("audio-toggle-btn").addEventListener("click", toggleAudioPlayback);
