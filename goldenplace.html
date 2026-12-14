@@ -82,6 +82,9 @@
     .form-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 18px; }
     .secondary { background: #fff; }
     .danger { border-color: #b91c1c; background: #fee2e2; color: #7f1d1d; }
+    .image-file-list { display: grid; gap: 6px; margin: 8px 0 0; padding: 0; list-style: none; }
+    .image-file-item { display: flex; align-items: center; justify-content: space-between; gap: 10px; overflow-wrap: anywhere; }
+    .image-file-item button { flex: 0 0 auto; padding: 4px 8px; font-size: 12px; }
     #slides-list { display: grid; gap: 12px; }
     .slide {
       display: grid;
@@ -170,7 +173,8 @@
           <div class="field">
             <label for="slide-gallery-image-files">Or upload additional images</label>
             <input id="slide-gallery-image-files" name="galleryImageFiles" type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif" multiple />
-            <small id="slide-gallery-image-file-name">JPG, PNG, WebP, GIF, or AVIF; up to 5 MB per image. Uploaded images are saved as Base64 in Firebase.</small>
+            <small id="slide-gallery-image-file-name">Select multiple files at once or add more in later selections. Up to 5 MB per image; they are saved when you submit the slide.</small>
+            <ul id="slide-gallery-image-file-list" class="image-file-list" aria-label="Additional images selected to upload"></ul>
           </div>
           <div class="form-actions">
             <button id="save-slide" type="submit">Add slide</button>
@@ -199,6 +203,7 @@
     const imageFileName = document.getElementById("slide-image-file-name");
     const galleryImageFileInput = document.getElementById("slide-gallery-image-files");
     const galleryImageFileName = document.getElementById("slide-gallery-image-file-name");
+    const galleryImageFileList = document.getElementById("slide-gallery-image-file-list");
     const maxImageFileSize = 5 * 1024 * 1024;
     const allowedImageTypes = new Set(["image/jpeg", "image/png", "image/webp", "image/gif", "image/avif"]);
     let slides = [];
@@ -211,6 +216,27 @@
     function setStatus(message, kind) {
       statusElement.textContent = message;
       statusElement.className = kind || "";
+    }
+
+    function renderSelectedGalleryImageFiles() {
+      galleryImageFileList.replaceChildren();
+      selectedGalleryImageFiles.forEach((file, index) => {
+        const item = makeElement("li", "image-file-item");
+        item.appendChild(makeElement("span", "", file.name));
+        const removeButton = makeElement("button", "secondary", "Remove");
+        removeButton.type = "button";
+        removeButton.setAttribute("aria-label", `Remove ${file.name}`);
+        removeButton.addEventListener("click", () => {
+          selectedGalleryImageFiles.splice(index, 1);
+          renderSelectedGalleryImageFiles();
+        });
+        item.appendChild(removeButton);
+        galleryImageFileList.appendChild(item);
+      });
+
+      galleryImageFileName.textContent = selectedGalleryImageFiles.length
+        ? `${selectedGalleryImageFiles.length} image${selectedGalleryImageFiles.length === 1 ? "" : "s"} queued. They will be added when you save the slide.`
+        : "Select multiple files at once or add more in later selections. Up to 5 MB per image; they are saved when you submit the slide.";
     }
 
     function makeElement(tag, className, text) {
@@ -312,7 +338,7 @@
         .join("\n");
       galleryImageFileInput.value = "";
       selectedGalleryImageFiles = [];
-      galleryImageFileName.textContent = "JPG, PNG, WebP, GIF, or AVIF; up to 5 MB per image. Uploaded images are saved as Base64 in Firebase.";
+      renderSelectedGalleryImageFiles();
       document.getElementById("form-heading").textContent = "Edit slide";
       saveButton.textContent = "Save changes";
       cancelButton.hidden = false;
@@ -327,7 +353,7 @@
       existingGalleryImageDataUrls = [];
       existingImageDataUrl = "";
       galleryImageFileInput.value = "";
-      galleryImageFileName.textContent = "JPG, PNG, WebP, GIF, or AVIF; up to 5 MB per image. Uploaded images are saved as Base64 in Firebase.";
+      renderSelectedGalleryImageFiles();
       imageFileName.textContent = "JPG, PNG, WebP, GIF, or AVIF; up to 5 MB. The original is saved as Base64 in Firebase.";
       document.getElementById("form-heading").textContent = "Add a slide";
       saveButton.textContent = "Add slide";
@@ -439,23 +465,30 @@
       const files = Array.from(galleryImageFileInput.files || []);
       if (files.some((file) => !allowedImageTypes.has(file.type))) {
         galleryImageFileInput.value = "";
-        selectedGalleryImageFiles = [];
-        galleryImageFileName.textContent = "JPG, PNG, WebP, GIF, or AVIF; up to 5 MB per image. Uploaded images are saved as Base64 in Firebase.";
         setStatus("Choose JPG, PNG, WebP, GIF, or AVIF images.", "error");
         return;
       }
       if (files.some((file) => file.size > maxImageFileSize)) {
         galleryImageFileInput.value = "";
-        selectedGalleryImageFiles = [];
-        galleryImageFileName.textContent = "JPG, PNG, WebP, GIF, or AVIF; up to 5 MB per image. Uploaded images are saved as Base64 in Firebase.";
         setStatus("Each additional image must be 5 MB or smaller.", "error");
         return;
       }
-      selectedGalleryImageFiles = files;
-      galleryImageFileName.textContent = files.length
-        ? `${files.length} image${files.length === 1 ? "" : "s"} selected. They will be added when you save the slide.`
-        : "JPG, PNG, WebP, GIF, or AVIF; up to 5 MB per image. Uploaded images are saved as Base64 in Firebase.";
-      if (files.length > 0) setStatus(`${files.length} additional image${files.length === 1 ? "" : "s"} selected. They will be stored in Firebase when you save the slide.`, "success");
+
+      const selectedFileKeys = new Set(selectedGalleryImageFiles.map((file) =>
+        `${file.name}:${file.size}:${file.lastModified}`
+      ));
+      const newFiles = files.filter((file) => {
+        const key = `${file.name}:${file.size}:${file.lastModified}`;
+        if (selectedFileKeys.has(key)) return false;
+        selectedFileKeys.add(key);
+        return true;
+      });
+      selectedGalleryImageFiles.push(...newFiles);
+      galleryImageFileInput.value = "";
+      renderSelectedGalleryImageFiles();
+      if (newFiles.length > 0) {
+        setStatus(`${selectedGalleryImageFiles.length} additional image${selectedGalleryImageFiles.length === 1 ? "" : "s"} selected. They will be stored in Firebase when you save the slide.`, "success");
+      }
     });
 
     imageFileInput.addEventListener("change", () => {
