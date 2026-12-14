@@ -5,7 +5,7 @@
     "goldenplace": {
       "slides": {
         ".read": true,
-        ".write": true,
+        ".write": "auth != null && auth.uid === '1hxRJRBdrkTn1ZmXiHevX3O4Np73'",
         "$slideId": {
           ".validate": "newData.hasChildren(['id', 'title', 'description', 'date', 'image', 'order']) && newData.child('id').isString() && newData.child('id').val() == $slideId && newData.child('title').isString() && newData.child('description').isString() && newData.child('date').isString() && newData.child('image').isString() && newData.child('order').isNumber()"
         }

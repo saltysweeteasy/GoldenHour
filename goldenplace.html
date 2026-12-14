@@ -66,6 +66,9 @@
       gap: 18px;
     }
     .panel { padding: 20px; }
+    #sign-in-panel { max-width: 460px; margin: 32px auto; }
+    #sign-in-status { min-height: 24px; margin-top: 12px; }
+    #sign-in-status.error { color: #9f1239; }
     h2 { margin: 0 0 16px; font-size: 20px; }
     .field { margin-bottom: 14px; }
     label { display: block; margin-bottom: 6px; font-size: 13px; font-weight: 700; }
@@ -126,18 +129,35 @@
       </div>
       <nav class="header-actions" aria-label="Page actions">
         <a class="button" href="index.html">View timeline</a>
-        <button id="refresh-slides" type="button" class="secondary">Refresh</button>
+          <button id="refresh-slides" type="button" class="secondary" hidden>Refresh</button>
+          <button id="sign-out" type="button" class="secondary" hidden>Sign out</button>
       </nav>
     </header>
 
-    <p class="notice">
-      <strong>Public database:</strong> anyone who can access this site can add, edit, or delete timeline entries.
-      Only use non-sensitive content here.
-    </p>
-    <p id="status" role="status" aria-live="polite">Connecting to the database…</p>
+    <section id="sign-in-panel" class="panel" aria-labelledby="sign-in-heading">
+        <h2 id="sign-in-heading">Sign in to manage slides</h2>
+        <form id="sign-in-form">
+          <div class="field">
+            <label for="sign-in-email">Email</label>
+            <input id="sign-in-email" type="email" autocomplete="username" required />
+          </div>
+          <div class="field">
+            <label for="sign-in-password">Password</label>
+            <input id="sign-in-password" type="password" autocomplete="current-password" required />
+          </div>
+          <button id="sign-in-button" type="submit">Sign in</button>
+        </form>
+        <p id="sign-in-status" role="status" aria-live="polite"></p>
+    </section>
 
-    <div class="layout">
-      <section class="panel" aria-labelledby="form-heading">
+    <section id="manager-content" hidden>
+        <p class="notice">
+          <strong>Public timeline:</strong> the timeline is visible to visitors; slide changes are restricted to the authorized manager account.
+        </p>
+        <p id="status" role="status" aria-live="polite">Loading slides…</p>
+
+        <div class="layout">
+          <section class="panel" aria-labelledby="form-heading">
         <h2 id="form-heading">Add a slide</h2>
         <form id="slide-form">
           <div class="field">
@@ -181,13 +201,14 @@
             <button id="cancel-edit" type="button" class="secondary" hidden>Cancel edit</button>
           </div>
         </form>
-      </section>
+        </section>
 
-      <section class="panel" aria-labelledby="list-heading">
-        <h2 id="list-heading">Saved slides <span id="slide-count"></span></h2>
-        <div id="slides-list" aria-live="polite"></div>
-      </section>
-    </div>
+        <section class="panel" aria-labelledby="list-heading">
+          <h2 id="list-heading">Saved slides <span id="slide-count"></span></h2>
+          <div id="slides-list" aria-live="polite"></div>
+        </section>
+      </div>
+    </section>
   </main>
 
   <script src="firebase-config.js"></script>
@@ -195,6 +216,13 @@
   <script>
     const form = document.getElementById("slide-form");
     const statusElement = document.getElementById("status");
+    const signInForm = document.getElementById("sign-in-form");
+    const signInButton = document.getElementById("sign-in-button");
+    const signInPanel = document.getElementById("sign-in-panel");
+    const signInStatus = document.getElementById("sign-in-status");
+    const managerContent = document.getElementById("manager-content");
+    const refreshButton = document.getElementById("refresh-slides");
+    const signOutButton = document.getElementById("sign-out");
     const slidesList = document.getElementById("slides-list");
     const saveButton = document.getElementById("save-slide");
     const cancelButton = document.getElementById("cancel-edit");
@@ -217,6 +245,21 @@
     function setStatus(message, kind) {
       statusElement.textContent = message;
       statusElement.className = kind || "";
+    }
+
+    function setSignInStatus(message, isError) {
+      signInStatus.textContent = message;
+      signInStatus.classList.toggle("error", Boolean(isError));
+    }
+
+    async function showManager(user) {
+      signInPanel.hidden = true;
+      managerContent.hidden = false;
+      refreshButton.hidden = false;
+      signOutButton.hidden = false;
+      setSignInStatus("", false);
+      setStatus(`Signed in as ${user.email}. Loading slides…`);
+      await refreshSlides();
     }
 
     function renderSelectedGalleryImageFiles() {
@@ -568,8 +611,47 @@
     });
 
     cancelButton.addEventListener("click", clearForm);
-    document.getElementById("refresh-slides").addEventListener("click", refreshSlides);
-    refreshSlides();
+    refreshButton.addEventListener("click", refreshSlides);
+    signInForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      signInButton.disabled = true;
+      setSignInStatus("Signing in…", false);
+      try {
+        const user = await GoldenplaceDatabase.signIn(
+          document.getElementById("sign-in-email").value.trim(),
+          document.getElementById("sign-in-password").value
+        );
+        signInForm.reset();
+        await showManager(user);
+      } catch (error) {
+        console.error("Could not sign in to the slide manager:", error);
+        setSignInStatus(error.message, true);
+      } finally {
+        signInButton.disabled = false;
+      }
+    });
+
+    signOutButton.addEventListener("click", () => {
+      GoldenplaceDatabase.signOut();
+      clearForm();
+      slides = [];
+      signInPanel.hidden = false;
+      managerContent.hidden = true;
+      refreshButton.hidden = true;
+      signOutButton.hidden = true;
+      setStatus("");
+      setSignInStatus("You have been signed out.", false);
+    });
+
+    (async function restoreManagerSession() {
+      try {
+        const user = await GoldenplaceDatabase.restoreSession();
+        if (user) await showManager(user);
+      } catch (error) {
+        console.error("Could not restore the slide manager session:", error);
+        setSignInStatus(`${error.message} Please sign in again.`, true);
+      }
+    })();
   </script>
 </body>
 </html>
