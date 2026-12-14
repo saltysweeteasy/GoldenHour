@@ -212,6 +212,7 @@
     let selectedGalleryImageFiles = [];
     let existingGalleryImageDataUrls = [];
     let existingImageDataUrl = "";
+    let orderSaveInProgress = false;
 
     function setStatus(message, kind) {
       statusElement.textContent = message;
@@ -269,7 +270,7 @@
         return;
       }
 
-      slides.forEach((slide) => {
+      slides.forEach((slide, index) => {
         const article = makeElement("article", "slide");
         const image = document.createElement("img");
         image.src = slide.image;
@@ -280,6 +281,7 @@
         const details = document.createElement("div");
         details.appendChild(makeElement("h3", "", slide.title));
         details.appendChild(makeElement("time", "", slide.date));
+        details.appendChild(makeElement("p", "detail-label", `Position ${index + 1} of ${slides.length}`));
         details.appendChild(makeElement("strong", "detail-label", "Timeline description"));
         details.appendChild(makeElement("p", "", slide.description));
         if (slide.fullDescription) {
@@ -291,6 +293,18 @@
         }
 
         const actions = makeElement("div", "slide-actions");
+        const moveUpButton = makeElement("button", "secondary", "Move up");
+        moveUpButton.type = "button";
+        moveUpButton.disabled = orderSaveInProgress || index === 0;
+        moveUpButton.setAttribute("aria-label", `Move ${slide.title} up`);
+        moveUpButton.addEventListener("click", () => moveSlide(slide, -1));
+
+        const moveDownButton = makeElement("button", "secondary", "Move down");
+        moveDownButton.type = "button";
+        moveDownButton.disabled = orderSaveInProgress || index === slides.length - 1;
+        moveDownButton.setAttribute("aria-label", `Move ${slide.title} down`);
+        moveDownButton.addEventListener("click", () => moveSlide(slide, 1));
+
         const editButton = makeElement("button", "secondary", "Edit");
         editButton.type = "button";
         editButton.addEventListener("click", () => beginEdit(slide));
@@ -298,11 +312,39 @@
         const deleteButton = makeElement("button", "danger", "Delete");
         deleteButton.type = "button";
         deleteButton.addEventListener("click", () => removeSlide(slide));
-        actions.append(editButton, deleteButton);
+        actions.append(moveUpButton, moveDownButton, editButton, deleteButton);
         details.appendChild(actions);
         article.append(image, details);
         slidesList.appendChild(article);
       });
+    }
+
+    async function moveSlide(slide, direction) {
+      if (orderSaveInProgress) return;
+      const currentIndex = slides.findIndex((item) => item.id === slide.id);
+      const nextIndex = currentIndex + direction;
+      if (currentIndex < 0 || nextIndex < 0 || nextIndex >= slides.length) return;
+
+      const reorderedSlides = [...slides];
+      [reorderedSlides[currentIndex], reorderedSlides[nextIndex]] =
+        [reorderedSlides[nextIndex], reorderedSlides[currentIndex]];
+      orderSaveInProgress = true;
+      renderSlides();
+      setStatus("Saving slide order…");
+
+      try {
+        await GoldenplaceDatabase.saveSlideOrder(
+          reorderedSlides.map((item, index) => ({ id: item.id, order: index }))
+        );
+        slides = reorderedSlides.map((item, index) => ({ ...item, order: index }));
+        setStatus("Slide order saved.", "success");
+      } catch (error) {
+        console.error("Could not save slide order:", error);
+        setStatus(`Could not save slide order: ${error.message}`, "error");
+      } finally {
+        orderSaveInProgress = false;
+        renderSlides();
+      }
     }
 
     async function refreshSlides() {
